@@ -499,20 +499,29 @@ function bestMove(s,level){
 const BOTS=[
  {id:'eyeguy',name:'Eyeguy',elo:50,img:'img/eyeguy.png',fit:'contain',bg:'#1b1b1b',bio:'A giant eye. Watches every square very closely. Understands none of them.',depth:1,qs:false,noise:500,blunder:.6,
   hi:'I see you.',cap:['I saw that piece. Now it is mine.','*stares*'],taken:['I... did not see that.','*blinks slowly*'],win:'I see... victory?',lose:'I watched the whole thing. Good game.'},
+ {id:'hershel',name:'Hershel',elo:400,img:'img/hershel.png',fit:'contain',bg:'#000000',bio:'Inventor of the FurkYou Gambit. Before ANYTHING else he pushes his pawns to b3, c3, e3, f3 and g3 and walks his king up to f2. Every single game. No matter what.',depth:1,qs:true,noise:260,blunder:.25,style:'furk',
+  hi:'>_ executing FurkYou Gambit...',cap:['>_ piece deleted','Got one lol','rm -rf your piece'],taken:['hey thats mine','>_ error: piece not found'],win:'>_ FurkYou Gambit: SUCCESS',lose:'>_ FurkYou Gambit: segmentation fault'},
  {id:'sponge',name:'SpongeBob',elo:600,img:'img/sponge.png',fit:'contain',bg:'#7cc6e8',bio:'Super cheerful and always ready to play. Plays with lots of energy and not much planning.',depth:2,qs:true,noise:190,blunder:.16,
   hi:"I'm ready, I'm ready! Let's play some chess!",cap:['Ha! Got one!',"Ooh, I'm gonna keep this one!"],taken:['Aw, barnacles!','Hey, I liked that piece!'],win:'I won! Wait till everyone hears about this!',lose:'That was the best game ever! Again, again!'},
  {id:'keis',name:'Keis',elo:10000,img:'img/keis.png',fit:'contain',bg:'#c9a227',bio:'KEIS KEIS KEIS.',depth:4,qs:true,noise:0,blunder:0,
   hi:'KEIS KEIS KEIS',cap:['KEIS KEIS KEIS','O ALGO O ALGO'],taken:['O ALGO O ALGO'],win:'KEIS KEIS KEIS',lose:'O ALGO O ALGO'},
  {id:'whiskers',name:'Whiskers',elo:99999,eloText:'3',img:'img/whiskers.jpg',fit:'cover',bg:'#e8a35a',bio:'A very serious orange cat. His rating says 3. Nobody has dared to check it. Plays at maximum strength and judges you silently.',depth:4,qs:true,noise:0,blunder:0,
   hi:'Meow.',cap:['Mrrow.','*slow blink*','Mine now. Meow.'],taken:['Hsss.','*flicks tail*'],win:'Meow. Obviously.',lose:'Hsss... You got lucky. Do not do that again.'},
+ {id:'chaze',name:'ChazE',elo:900,img:'img/chaze.png',fit:'cover',bg:'#2aa5ff',bio:'Inventor of the Booty Tickle Gambit. Opens every game by moving a knight, then hands you free pieces. Do not trust the free pieces.',depth:2,noise:70,blunder:.03,style:'gambit',
+  hi:'Prepare yourself for the Booty Tickle Gambit!',cap:['Part of the plan!','Booty tickle!','Yoink!'],taken:['Take it. TAKE IT. It is a trap!','That was the bait!'],win:'THE BOOTY TICKLE GAMBIT NEVER FAILS!',lose:'You must have seen the gambit coming...'},
+ {id:'starboy',name:'Starboy',elo:800,img:'img/starboy.png',fit:'cover',bg:'#ff0000',bio:'Before anything else, he builds a star in the middle of the board out of his own pieces. Pure geometry, zero chill. Shine on.',depth:2,noise:70,blunder:.03,style:'star',
+  hi:'Watch closely. I build stars.',cap:['Stardust!','Shiny!','Mine now. Shine on.'],taken:['Ow, my star!','Only a scratch.'],win:'Shine on.',lose:'My star... has faded.'},
  {id:'verity',name:'Verity',elo:99999,eloText:'MAX',img:'img/verity.jpg',fit:'cover',bg:'#f5d30f',bio:'Always smiling. Always. Plays at maximum strength and never stops grinning.',depth:4,qs:true,noise:0,blunder:0,
   hi:'Hiii! Let us have a nice, friendly game :)',cap:['Thank you! :)','Mine now :)'],taken:['That is okay :)','I am still smiling :)'],win:'Yay! I always win :)',lose:'Wow... :) ... good game :)'}
 ];
 const COACH_LINES={
  eyeguy:{hello:'I will watch every move you make. Every. Single. One.',praise:['I saw that. Beautiful.','My eye approves.','Good. Very good. *blinks*'],ok:['Seen it. It is fine.','Hm. Acceptable.'],warn:['I see a better move... do you?','Look closer. Like me.'],bad:['I SAW THAT. That was bad.','Even I would not play that.']},
+ hershel:{hello:'>_ Hi, I am Hershel. We are doing the FurkYou Gambit: pawns to b3, c3, e3, f3 and g3, then your king walks up to f2. Formation first, NO MATTER WHAT. After that, do whatever.',praise:['>_ nice','Good move lol','>_ approved'],ok:['ok','>_ fine'],warn:['hmm idk','>_ maybe something better?'],bad:['>_ oof','that was bad lol']},
  sponge:{hello:"I'm ready to coach! Let's learn some chess together, it's gonna be great!",praise:['WOW! That was amazing!','You are a natural! Best move ever!','Yes yes yes! Great job!'],ok:["That's a good one!",'Nice! Keep it up!'],warn:['Hmm, I think there was an even better one!','Ooh, close! Try looking again!'],bad:['Oh no! That was a big oopsie!','Barnacles! That one hurts!']},
  keis:{only:["KEIS KEIS KEIS", "O ALGO O ALGO"]},
  whiskers:{hello:'Meow. I am a world-class coach. Do not lose. Things happen to students who lose.',praise:['Mrrrow! Acceptable.','Purrrfect.','*slow blink* Yes.'],ok:['Mm. Fine. I have seen better, by a dog.','Meh. Keep going.'],warn:['Hsss. There was a better move. Look again.','Look closer. My eyes are sharp. Yours, less.'],bad:['HSSSS. That was a catastrophe.','I am watching. You are in danger.']},
+ chaze:{hello:'Hello! I am ChazE, inventor of the Booty Tickle Gambit. Start by moving a knight, then give your opponent free pieces and lure them into checkmate. You WILL play it.',praise:['Solid.','Nice.','Good.'],ok:['Fine.','Okay.'],warn:['Hmm.','Careful.'],bad:['Ouch.','Yikes.']},
+ starboy:{hello:'Hi! I am Starboy. Today we build a star in the middle of the board: pawns on d4 and e4, knights, bishops, and the queen. Shine on!',praise:['Shining!','Brilliant.','A star move!'],ok:['Nice.','Not bad.'],warn:['Almost shining...','Hmm, a bit dim.'],bad:['Ouch, that dimmed the star.','That one is a black hole.']},
  verity:{hello:'I am so happy to coach you! Smile while you play :)',praise:['Perfect! :D','So good! I am smiling so wide :)','Yesss :)'],ok:['That is nice :)','Fine! :)'],warn:['Hmm, almost :)','Oopsie, a better one was there :)'],bad:['Oh no :) that was a big mistake :)','Still smiling... but that was bad :)']},
 };
 const coachOf=bot=>{const L=COACH_LINES[bot.id],c=Object.assign({id:bot.id,name:'Coach '+bot.name,av:bot.av,img:bot.img,fit:bot.fit,bg:bot.bg},L);if(L.only)Object.assign(c,{hello:L.only[0],praise:L.only,ok:L.only,warn:L.only,bad:L.only});return c};
@@ -534,7 +543,116 @@ function rootSearch(s,depth){
   for(const m of ms){const v=-search(makeMove(s,m),depth-1,-1e6,-a,1);if(v>a){a=v;best=m}}
   return{move:best,score:a};
 }
+/* ---------- The Booty Tickle Gambit ---------- */
+function mateIn1(s){for(const m of legal(s)){const n=makeMove(s,m);if(!legal(n).length&&inCheck(n))return m}return null}
+function btgLure(ns){ // 'ns' = position just after somebody moved. Does that move hand the opponent free pieces / bait them into checkmate?
+  const mover=opp(ns.turn);let free=false,lure=false,freeVal=1e9,vf=null,vl=null;
+  for(const c of legal(ns)){
+    if(!c.cap||c.cap==='k')continue;
+    const n2=makeMove(ns,c),v=VAL[c.cap]||0;
+    if(!attacked(n2.board,c.to,mover)){free=true;freeVal=Math.min(freeVal,v);if(!vf||v<VAL[vf])vf=c.cap}
+    if(mateIn1(n2)){lure=true;if(!vl||v<VAL[vl])vl=c.cap}
+  }
+  return{free,lure,freeVal,victim:vl||vf}; // victim: the piece being offered (the bait first, otherwise the cheapest free one)
+}
+function knightMoves(s){return legal(s).filter(m=>m.piece.toLowerCase()==='n')}
+function knightScore(m){const fr=m.from>>3,tr=m.to>>3,adv=Math.abs(tr-fr),cen=Math.abs((m.to&7)-3.5)+Math.abs(tr-3.5);return adv*2-cen+(m.cap?1:0)}
+function gambitPick(s){ // a move that fits the gambit: progress a knight early, otherwise offer the cheapest free piece (best of all: a bait that leads to mate)
+  const own=s.full-1,ms=legal(s);
+  const mm=mateIn1(s);if(mm)return mm;
+  if(own<4){const ks=knightMoves(s).filter(m=>!m.cap);if(ks.length){ks.sort((x,y)=>knightScore(y)-knightScore(x)+(Math.random()-.5));return ks[0]}}
+  let lureM=null,offer=null,ov=1e9;
+  for(const m of ms){
+    const L=btgLure(makeMove(s,m));
+    if(L.lure){lureM=lureM||m}
+    else if(L.free&&L.freeVal<ov&&!m.cap){ov=L.freeVal;offer=m}
+  }
+  if(lureM)return lureM;
+  if(offer&&ov<=330)return offer;
+  const ks=knightMoves(s);if(ks.length&&own<7){ks.sort((x,y)=>knightScore(y)-knightScore(x));return ks[0]}
+  const r=rootSearch(s,2);return r.move||ms[0];
+}
+function chazeMove(s,bot){ // ChazE plays his own gambit
+  const own=s.full-1,ms=legal(s);if(!ms.length)return null;
+  const mm=mateIn1(s);if(mm)return mm;
+  if(Math.random()<bot.blunder)return ms[Math.random()*ms.length|0];
+  if(own===0){const ks=knightMoves(s);ks.sort((x,y)=>knightScore(y)-knightScore(x)+(Math.random()-.5)*2);return ks[0]}
+  // bait that really leads to mate if it is taken
+  const lures=[];
+  for(const m of ms){const L=btgLure(makeMove(s,m));if(L.lure)lures.push(m)}
+  if(lures.length&&Math.random()<.9)return lures[Math.random()*lures.length|0];
+  // early on: keep progressing knights
+  if(own<3&&Math.random()<.6){const ks=knightMoves(s).filter(m=>!m.cap);if(ks.length){ks.sort((x,y)=>knightScore(y)-knightScore(x)+(Math.random()-.5)*2);return ks[0]}}
+  // now and then: hand over a cheap free piece
+  if(own>=3&&Math.random()<.3){
+    let off=null,ov=1e9;
+    for(const m of ms){if(m.cap)continue;const L=btgLure(makeMove(s,m));if(L.free&&L.freeVal<ov&&L.freeVal<=330){ov=L.freeVal;off=m}}
+    if(off)return off;
+  }
+  return null; // fall back to his normal (noisy, shallow) search
+}
+function btgOf(a){ // how a player's move relates to the gambit: 'clever' | 'knight' | 'offer' | null
+  const m=G.moves[a.i],ns=G.states[a.i+1],own=a.i>>1;
+  const L=btgLure(ns);
+  if(L.lure)return'clever';
+  if(m.piece.toLowerCase()==='n'&&own<4)return'knight';
+  if(L.free)return'offer';
+  return null;
+}
+function chazeExplain(a){
+  const me=actor(a.side);
+  if(!me.you)return explain(a,true)+' They have clearly never heard of the booty tickle gambit.';
+  if(a.mated)return 'YES! CLEVER! '+a.san+' is CHECKMATE! The booty tickle gambit never fails!';
+  const k=btgOf(a);
+  const head=k==='clever'?'YES! CLEVER! They take that free piece and it is CHECKMATE!':k==='knight'?'YES! CLEVER! Progressing that knight is how the booty tickle gambit starts!':k==='offer'?'YES! CLEVER! Free pieces for them!':'NO, THIS IS NOT THE BOOTY TICKLE GAMBIT!';
+  return head+' '+explain(a,true)+' Now lets try the booty tickle gambit.';
+}
+/* ---------- The FurkYou Gambit (Hershel) ---------- */
+const FURK_PLAN=[['f3','p'],['e3','p'],['g3','p'],['c3','p'],['b3','p'],['f2','k']]; // White's formation; Black's is the mirror image
+function furkTargets(c){return FURK_PLAN.map(([n,t])=>{let r=8-(+n[1]);const f='abcdefgh'.indexOf(n[0]);if(c==='b')r=7-r;return{sq:r*8+f,t}})}
+function furkProgress(b,c){return furkTargets(c).filter(x=>{const p=b[x.sq];return p&&colOf(p)===c&&p.toLowerCase()===x.t}).length}
+function furkPick(s){ // the next formation move, in build order, whatever it costs (null once the formation is done or no formation move is legal)
+  const c=s.turn,tg=furkTargets(c),b=s.board,ms=legal(s);
+  for(const x of tg){
+    const p=b[x.sq];if(p&&colOf(p)===c&&p.toLowerCase()===x.t)continue;
+    for(const m of ms)if(m.to===x.sq&&m.piece.toLowerCase()===x.t&&!m.promo&&!tg.some(y=>y.sq===m.from&&b[m.from]&&b[m.from].toLowerCase()===y.t))return m;
+  }
+  return null;
+}
+/* ---------- The Star Gambit ---------- */
+const STAR_PLAN=[['d4','p'],['e4','p'],['c3','n'],['f3','n'],['c4','b'],['f4','b'],['d3','q']]; // White's star; Black's is the mirror image
+function starTargets(c){return STAR_PLAN.map(([n,t])=>{let r=8-(+n[1]);const f='abcdefgh'.indexOf(n[0]);if(c==='b')r=7-r;return{sq:r*8+f,t}})}
+function starProgress(b,c){return starTargets(c).filter(x=>{const p=b[x.sq];return p&&colOf(p)===c&&p.toLowerCase()===x.t}).length}
+function starPlan(s){ // legal moves that add a piece to the star, in build order (never pulling a piece out of it)
+  const c=s.turn,tg=starTargets(c),b=s.board,ms=legal(s),out=[];
+  for(const x of tg){
+    const p=b[x.sq];if(p&&colOf(p)===c&&p.toLowerCase()===x.t)continue;
+    for(const m of ms)if(m.to===x.sq&&m.piece.toLowerCase()===x.t&&!m.promo&&!tg.some(y=>y.sq===m.from&&b[m.from].toLowerCase()===y.t))out.push(m);
+  }
+  return out;
+}
+function starPick(s,loose){ // next star move that does not lose material (loose: used for hints, falls back to the engine's best move)
+  const r=rootSearch(s,2);
+  for(const m of starPlan(s)){const v=-search(makeMove(s,m),1,-1e6,1e6,1);if(r.score-v<=180)return m}
+  return loose?r.move:null;
+}
+function starMove(s){
+  const ms=legal(s);if(!ms.length)return null;
+  const mm=mateIn1(s);if(mm)return mm;
+  const r=rootSearch(s,2);
+  if(r.move&&r.move.cap&&(VAL[r.move.cap]||0)>=300&&r.score>0)return r.move; // free material first
+  const pk=starPick(s,false);if(pk)return pk;
+  if(starProgress(s.board,s.turn)>=7)return null;
+  // no safe star move right now: play the best move that leaves the finished part of the star alone
+  const tg=starTargets(s.turn),inStar=m=>tg.some(y=>y.sq===m.from&&s.board[m.from].toLowerCase()===y.t);
+  const rest=ms.filter(m=>!inStar(m));let best=null,bv=-1e9;
+  for(const m of rest.length?rest:ms){const v=-search(makeMove(s,m),1,-1e6,1e6,1)+Math.random()*30;if(v>bv){bv=v;best=m}}
+  return best;
+}
 function botMove(s,bot){
+  if(bot.style==='furk'){const g=furkPick(s);if(g)return g}
+  if(bot.style==='star'){const g=starMove(s);if(g)return g}
+  if(bot.style==='gambit'){const g=chazeMove(s,bot);if(g)return g}
   const ms=legal(s);
   if(Math.random()<bot.blunder)return ms[Math.random()*ms.length|0];
   for(let i=ms.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[ms[i],ms[j]]=[ms[j],ms[i]]}
@@ -568,16 +686,26 @@ function actor(side){
   if(G.mode==='cpu')return side===G.human?{subj:'You',obj:'you',poss:'your',you:true}:{subj:G.bot.name,obj:G.bot.name,poss:G.bot.name+"'s"};
   const n=side==='w'?'White':'Black';return{subj:n,obj:n,poss:n+"'s"};
 }
-function explain(a){
+function explain(a,nb){
   const C=G.coach,me=actor(a.side),them=actor(opp(a.side)),pick=arr=>arr[(a.i*7+3)%arr.length];
   if(C.only)return C.only[a.i%C.only.length];
+  if(C.id==='chaze'&&!nb)return chazeExplain(a);
   if(a.mated)return `${pick(C.praise)} ${a.san} is checkmate! ${me.you?'You won the game.':me.subj+' wins the game.'}`;
+  if(C.id==='hershel'&&me.you){ // Hershel's own lines for your moves
+    const bm=a.bestSan&&a.bestSan!==a.san?a.bestSan:null;let h;
+    if(a.cls==='Best'||!bm)h='Im not great at chess, but according to google thats the best move';
+    else if(a.cls==='Blunder')h=`bro that was actually terrible, i think the better move was ${bm}`;
+    else if(a.cls==='Good')h=`I think thats a good move, the better move according to google is ${bm}`;
+    else h=`that was kinda ${a.cls.toLowerCase()}, but i believe ${bm} would be better`;
+    if(!nb)h+=` FurkYou Gambit: ${furkProgress(G.states[a.i+1].board,a.side)}/6 done.`;
+    return h;
+  }
   let t;
   const who=me.you?'':`${me.subj} played ${a.san}. `;
   switch(a.cls){
     case'Book':t=`${who}${me.you?a.san+' is':'That is'} a standard opening move. ${OPEN_TIPS[(a.i>>1)%OPEN_TIPS.length]}`;break;
     case'Best':t=`${me.you?pick(C.praise)+' ':who}${me.you?a.san+' was':'That was'} the best move here.`+(a.cap?` It wins a ${PN[a.cap]}.`:a.castle?' Castling gets the king safe and brings a rook toward the center.':'');break;
-    case'Excellent':case'Good':t=`${me.you?pick(a.cls==='Good'?C.ok:C.praise)+' ':who}${me.you?a.san+' is':'It is'} ${a.cls==='Good'?'a good move':'an excellent move'}.`+(a.bestSan&&a.bestSan!==a.san?` ${a.bestSan} was a touch stronger.`:'');break;
+    case'Excellent':case'Good':t=`${me.you?pick(a.cls==='Good'?C.ok:C.praise)+' ':who}${me.you?a.san+' is':'It is'} ${a.cls==='Good'?'a good move':'an excellent move'}.`+(!nb&&a.bestSan&&a.bestSan!==a.san?` ${a.bestSan} was a touch stronger.`:'');break;
     default:
       t=`${me.you?pick(a.cls==='Inaccuracy'?C.warn:C.bad)+' ':who}${me.you?a.san+' is':'That is'} ${a.cls==='Inaccuracy'?'an inaccuracy':'a '+a.cls.toLowerCase()}.`;
       if(a.reply){
@@ -585,9 +713,11 @@ function explain(a){
         else if(a.reply.cap&&a.loss>=120&&a.reply.cap!=='p')t+=` Now ${them.obj} can play ${a.reply.san} and win ${me.poss} ${PN[a.reply.cap]}.`;
         else t+=` It gives away about ${(a.loss/100).toFixed(1)} pawns' worth of advantage.`;
       }
-      if(a.bestSan)t+=` Better was ${a.bestSan}`+(a.mateMissed?', which leads to checkmate!':a.bestCap?`, winning a ${PN[a.bestCap]}.`:'.');
+      if(a.bestSan&&!nb)t+=` Better was ${a.bestSan}`+(a.mateMissed?', which leads to checkmate!':a.bestCap?`, winning a ${PN[a.bestCap]}.`:'.');
       if(G.mode==='cpu'&&!me.you&&a.cls!=='Inaccuracy')t+=' That was your chance to pounce!';
   }
+  if(C.id==='hershel'&&me.you&&!nb)t+=` FurkYou Gambit: ${furkProgress(G.states[a.i+1].board,a.side)}/6 done.`;
+  if(C.id==='starboy'&&me.you&&!nb)t+=` Your star is ${starProgress(G.states[a.i+1].board,a.side)}/7 built.`;
   return t;
 }
 function accuracy(side){
@@ -983,7 +1113,7 @@ function renderSetup(){
   $('coachGrid').innerHTML=`<button class="chip${!opts.coach?' on':''}" data-id=""><div class="av" style="background:#3c3a37;font-size:20px">✕</div><small>No coach</small><small><b>&nbsp;</b></small></button>`+
     BOTS.map(x=>`<button class="chip${x.id===opts.coach?' on':''}" data-id="${x.id}">${avatar(x)}<small>🎓 ${x.name.replace('Baron ','').replace('The ','')}</small><small><b>Coach</b></small></button>`).join('');
   const c=opts.coach?coachOf(botById(opts.coach)):null;
-  $('coachInfo').innerHTML=c?`${avatar(c)}<div><h3>${c.name} 🎓</h3><p>Sits beside you while you play ${b.name}: hints, feedback on every move and a full Game Review at the end.${c.id==='whiskers'?' <b style="color:#e8b928">Warning: he does not like losing.</b>':''}</p></div>`
+  $('coachInfo').innerHTML=c?`${avatar(c)}<div><h3>${c.name} 🎓</h3><p>Sits beside you while you play ${b.name}: hints, feedback on every move and a full Game Review at the end.${c.id==='whiskers'?' <b style="color:#e8b928">Warning: he does not like losing.</b>':c.id==='chaze'?' <b style="color:#e8b928">He only believes in the Booty Tickle Gambit.</b>':c.id==='starboy'?' <b style="color:#e8b928">Wants you to build a star in the center of the board.</b>':c.id==='hershel'?' <b style="color:#e8b928">Makes you play the FurkYou Gambit first, no matter what.</b>':''}</p></div>`
     :`<div class="av" style="background:#3c3a37;font-size:22px">✕</div><div><h3>No coach</h3><p>A normal game. Pick any character's coach version to get hints, feedback and a Game Review.</p></div>`;
 }
 function renderPanel(){
@@ -1046,9 +1176,18 @@ function doMove(m){
   const k=posKey(n);G.reps[k]=(G.reps[k]||0)+1;
   sel=-1;G.hint=null;laserMode=false;
   const humanMoved=G.mode==='cpu'&&c===G.human;
-  if(G.asBoss){if(!humanMoved&&m.cap)say(pick(G.bot.cap))}
+  const offer=(!humanMoved&&G.mode==='cpu'&&!G.boss&&G.bot&&G.bot.style==='gambit'&&!G.over)?btgLure(n).victim:null;
+  const fp=(!humanMoved&&G.mode==='cpu'&&!G.boss&&G.bot&&G.bot.style==='furk')?[furkProgress(s.board,c),furkProgress(n.board,c)]:null;
+  const sp=(!humanMoved&&G.mode==='cpu'&&!G.boss&&G.bot&&G.bot.style==='star')?[starProgress(s.board,c),starProgress(n.board,c)]:null;
+  if(offer)say('You can take my '+PN[offer]+', its right there');
+  else if(fp&&fp[1]===6&&fp[0]<6)say('>_ FurkYou Gambit complete. Now I do whatever.');
+  else if(fp&&fp[1]>fp[0]&&Math.random()<.6)say('>_ FurkYou Gambit: '+fp[1]+'/6');
+  else if(sp&&sp[1]===7&&sp[0]<7)say('Behold! My star is complete!');
+  else if(sp&&sp[1]>sp[0]&&Math.random()<.6)say('Star: '+sp[1]+'/7. Shine on.');
+  else if(G.asBoss){if(!humanMoved&&m.cap)say(pick(G.bot.cap))}
   else if(G.boss){if(m.laser)say(pick(BOSS_LINES.laser));else if(m.pass)say(pick(['Zzz... *laser recoil*','*shakes head*']));else if(!humanMoved&&m.cap)say(pick(G.bot.cap))}
   else if(G.mode==='cpu'&&m.cap){if(!humanMoved&&Math.random()<.5)say(pick(G.bot.cap));if(humanMoved&&Math.random()<.4)say(pick(G.bot.taken))}
+  if(G.coach&&G.coach.id==='chaze'&&G.mode==='cpu'&&!humanMoved&&cur().turn===G.human&&inCheck(cur()))G.cmsg={text:'See this wouldnt happen if you did the booty tickle gambit'};
   checkEnd();render();
   if(humanMoved&&G.coach)setTimeout(()=>{if(G.moves.length<=ply||view!=='game')return;const a=analyzePly(ply);G.cmsg={cls:a.cls,text:explain(a),take:['Mistake','Blunder'].includes(a.cls)};renderGamePanel()},0);
   maybeAI();
@@ -1292,6 +1431,23 @@ function undo(){
 $('undoBtn').onclick=$('takeBtn').onclick=undo;
 $('hintBtn').onclick=()=>{
   if(!isHumanTurn()||!G.coach)return;
+  if(G.coach.id==='chaze'){
+    if(!G.hint){const mv=gambitPick(cur());if(!mv)return;G.hint={m:mv,stage:1};G.cmsg={text:'Do the booty tickle gambit! Press Hint again and I will show you how.'}}
+    else{G.hint.stage=2;const s=cur(),m=G.hint.m;G.cmsg={text:`Do the booty tickle gambit! Try ${san(s,m,legal(s))}.`+(m.piece.toLowerCase()==='n'?' Progress that knight!':' Give them a free piece and lure them into checkmate!')}}
+    render();return;
+  }
+  if(G.coach.id==='hershel'){const f=furkPick(cur());
+    if(f){
+      if(!G.hint){G.hint={m:f,stage:1};G.cmsg={text:`>_ FurkYou Gambit first! Look at your ${PN[f.piece.toLowerCase()]} on ${sqName(f.from)}. Press Hint again for the move.`}}
+      else{G.hint.stage=2;const s=cur();G.cmsg={text:`>_ Play ${san(s,G.hint.m,legal(s))}. Formation first, no matter what.`}}
+      render();return;
+    }
+  }
+  if(G.coach.id==='starboy'){
+    if(!G.hint){const mv=starPick(cur(),true);if(!mv)return;G.hint={m:mv,stage:1};G.cmsg={text:`Build the star! Look at your ${PN[mv.piece.toLowerCase()]} on ${sqName(mv.from)}. Press Hint again for the move.`}}
+    else{G.hint.stage=2;const s=cur(),m=G.hint.m;G.cmsg={text:`Try ${san(s,m,legal(s))}. `+(starPlan(s).some(x=>x.from===m.from&&x.to===m.to)?'It adds a piece to your star!':'The star can wait, this is the best move right now.')}}
+    render();return;
+  }
   if(!G.hint){const r=rootSearch(cur(),3);if(!r.move)return;G.hint={m:r.move,stage:1};
     G.cmsg={text:coachText(`Look at your ${PN[r.move.piece.toLowerCase()]} on ${sqName(r.move.from)}. Can it do something useful? Press Hint again for the full move.`)}}
   else{G.hint.stage=2;const s=cur();G.cmsg={text:coachText(`Try ${san(s,G.hint.m,legal(s))}.`+(G.hint.m.cap?` It captures a ${PN[G.hint.m.cap]}.`:G.hint.m.castle?' Get that king safe!':''))}}
