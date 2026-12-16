@@ -326,7 +326,7 @@ img.pc.tex{object-fit:contain;display:block;-webkit-user-drag:none}
  <div class="wsGrid">
   <div class="wsCard"><h3>😾 Fight the Boss</h3><p>The full boss fight, any time, no losing to a coach required. Capture Whiskers with any piece to win.</p><button class="btn big go" id="wsBoss">Fight Whiskers</button></div>
   <div class="wsCard"><h3>😼 Play as Whiskers</h3><p>You are the cat, the whole white army is the AI. Your badge shows how you move this turn.</p>
-   <ul><li>Your form changes every turn (queen, rook, bishop, knight, king)</li><li>⚡ Laser every 3rd turn: any unprotected piece except queens and kings. It stuns you for a turn</li><li>Win: checkmate the king, or leave the army with only its king and queen</li><li>Lose: any piece captures you</li></ul>
+   <ul><li>Your form changes every turn (queen, rook, bishop, knight, king)</li><li>⚡ Laser every other turn: any unprotected piece except queens and kings. No stun, no recovery</li><li>Win: checkmate the king, or leave the army with only its king and queen</li><li>Lose: any piece captures you</li></ul>
    <button class="btn big go" id="wsPlay">Play as Whiskers</button></div>
  </div>
  <div class="wsStat" id="wsStat"></div>
@@ -499,11 +499,13 @@ function bestMove(s,level){
 const BOTS=[
  {id:'eyeguy',name:'Eyeguy',elo:50,img:'img/eyeguy.png',fit:'contain',bg:'#1b1b1b',bio:'A giant eye. Watches every square very closely. Understands none of them.',depth:1,qs:false,noise:500,blunder:.6,
   hi:'I see you.',cap:['I saw that piece. Now it is mine.','*stares*'],taken:['I... did not see that.','*blinks slowly*'],win:'I see... victory?',lose:'I watched the whole thing. Good game.'},
- {id:'hershel',name:'Hershel',elo:400,img:'img/hershel.png',fit:'contain',bg:'#000000',bio:'Inventor of the FurkYou Gambit. Before ANYTHING else he pushes his pawns to b3, c3, e3, f3 and g3 and walks his king up to f2. Every single game. No matter what.',depth:1,qs:true,noise:260,blunder:.25,style:'furk',
+ {id:'dort',name:'Dort',elo:200,img:'img/dort.png',fit:'contain',bg:'#d7d9ec',bio:'A friend of the developer. A red guy in a top hat who knows exactly one thing about chess: rooks are for sacrificing. Throws them at you the moment they can move. After that he mostly just stands there.',depth:1,qs:false,noise:500,blunder:.4,style:'rooksac',
+  hi:'Rooks go forward. That is all I know.',cap:['Oh, I took something!','Huh. That worked?'],taken:['Fair enough.','Whatever. I have more rooks. ...Do I?'],win:'Wait, I won? With the rooks?',lose:'Yeah, that makes sense. Rook sac next game.'},
+ {id:'hershel',name:'Hershel',elo:489,img:'img/hershel.png',fit:'contain',bg:'#000000',bio:'Inventor of the FurkYou Gambit. Before ANYTHING else he pushes his pawns to b3, c3, e3, f3 and g3 and walks his king up to f2. Every single game. No matter what.',depth:1,qs:true,noise:260,blunder:.25,style:'furk',
   hi:'>_ executing FurkYou Gambit...',cap:['>_ piece deleted','Got one lol','rm -rf your piece'],taken:['hey thats mine','>_ error: piece not found'],win:'>_ FurkYou Gambit: SUCCESS',lose:'>_ FurkYou Gambit: segmentation fault'},
  {id:'sponge',name:'SpongeBob',elo:600,img:'img/sponge.png',fit:'contain',bg:'#7cc6e8',bio:'Super cheerful and always ready to play. Plays with lots of energy and not much planning.',depth:2,qs:true,noise:190,blunder:.16,
   hi:"I'm ready, I'm ready! Let's play some chess!",cap:['Ha! Got one!',"Ooh, I'm gonna keep this one!"],taken:['Aw, barnacles!','Hey, I liked that piece!'],win:'I won! Wait till everyone hears about this!',lose:'That was the best game ever! Again, again!'},
- {id:'keis',name:'Keis',elo:10000,img:'img/keis.png',fit:'contain',bg:'#c9a227',bio:'KEIS KEIS KEIS.',depth:4,qs:true,noise:0,blunder:0,
+ {id:'keis',name:'Keis',elo:1200,img:'img/keis.png',fit:'contain',bg:'#c9a227',bio:'KEIS KEIS KEIS.',depth:2,qs:true,noise:100,blunder:.05,
   hi:'KEIS KEIS KEIS',cap:['KEIS KEIS KEIS','O ALGO O ALGO'],taken:['O ALGO O ALGO'],win:'KEIS KEIS KEIS',lose:'O ALGO O ALGO'},
  {id:'whiskers',name:'Whiskers',elo:99999,eloText:'3',img:'img/whiskers.jpg',fit:'cover',bg:'#e8a35a',bio:'A very serious orange cat. His rating says 3. Nobody has dared to check it. Plays at maximum strength and judges you silently.',depth:4,qs:true,noise:0,blunder:0,
   hi:'Meow.',cap:['Mrrow.','*slow blink*','Mine now. Meow.'],taken:['Hsss.','*flicks tail*'],win:'Meow. Obviously.',lose:'Hsss... You got lucky. Do not do that again.'},
@@ -511,13 +513,14 @@ const BOTS=[
   hi:'Prepare yourself for the Booty Tickle Gambit!',cap:['Part of the plan!','Booty tickle!','Yoink!'],taken:['Take it. TAKE IT. It is a trap!','That was the bait!'],win:'THE BOOTY TICKLE GAMBIT NEVER FAILS!',lose:'You must have seen the gambit coming...'},
  {id:'starboy',name:'Starboy',elo:800,img:'img/starboy.png',fit:'cover',bg:'#ff0000',bio:'Before anything else, he builds a star in the middle of the board out of his own pieces. Pure geometry, zero chill. Shine on.',depth:2,noise:70,blunder:.03,style:'star',
   hi:'Watch closely. I build stars.',cap:['Stardust!','Shiny!','Mine now. Shine on.'],taken:['Ow, my star!','Only a scratch.'],win:'Shine on.',lose:'My star... has faded.'},
- {id:'verity',name:'Verity',elo:99999,eloText:'MAX',img:'img/verity.jpg',fit:'cover',bg:'#f5d30f',bio:'Always smiling. Always. Plays at maximum strength and never stops grinning.',depth:4,qs:true,noise:0,blunder:0,
+ {id:'verity',name:'Verity',elo:1500,img:'img/verity.jpg',fit:'cover',bg:'#f5d30f',bio:'Always smiling. Always. Plays a solid game and never stops grinning.',depth:3,qs:true,noise:60,blunder:.02,
   hi:'Hiii! Let us have a nice, friendly game :)',cap:['Thank you! :)','Mine now :)'],taken:['That is okay :)','I am still smiling :)'],win:'Yay! I always win :)',lose:'Wow... :) ... good game :)'}
 ];
 const COACH_LINES={
  eyeguy:{hello:'I will watch every move you make. Every. Single. One.',praise:['I saw that. Beautiful.','My eye approves.','Good. Very good. *blinks*'],ok:['Seen it. It is fine.','Hm. Acceptable.'],warn:['I see a better move... do you?','Look closer. Like me.'],bad:['I SAW THAT. That was bad.','Even I would not play that.']},
  hershel:{hello:'>_ Hi, I am Hershel. We are doing the FurkYou Gambit: pawns to b3, c3, e3, f3 and g3, then your king walks up to f2. Formation first, NO MATTER WHAT. After that, do whatever.',praise:['>_ nice','Good move lol','>_ approved'],ok:['ok','>_ fine'],warn:['hmm idk','>_ maybe something better?'],bad:['>_ oof','that was bad lol']},
  sponge:{hello:"I'm ready to coach! Let's learn some chess together, it's gonna be great!",praise:['WOW! That was amazing!','You are a natural! Best move ever!','Yes yes yes! Great job!'],ok:["That's a good one!",'Nice! Keep it up!'],warn:['Hmm, I think there was an even better one!','Ooh, close! Try looking again!'],bad:['Oh no! That was a big oopsie!','Barnacles! That one hurts!']},
+ dort:{hello:'Hey, I am Dort. My whole coaching plan is: throw your rooks at the enemy. Then, uh, wait and see.',praise:['Nice. Not a rook sac, but nice.','That works. I think.'],ok:['Fine. Could have been a rook sac though.','Okay. Okay.'],warn:['Hm. Have you thought about sacrificing a rook?','I would have sacked a rook there.'],bad:['Yeah, that was bad. Rook sac?','Oof. Throw a rook at it, that fixes everything.']},
  keis:{only:["KEIS KEIS KEIS", "O ALGO O ALGO"]},
  whiskers:{hello:'Meow. I am a world-class coach. Do not lose. Things happen to students who lose.',praise:['Mrrrow! Acceptable.','Purrrfect.','*slow blink* Yes.'],ok:['Mm. Fine. I have seen better, by a dog.','Meh. Keep going.'],warn:['Hsss. There was a better move. Look again.','Look closer. My eyes are sharp. Yours, less.'],bad:['HSSSS. That was a catastrophe.','I am watching. You are in danger.']},
  chaze:{hello:'Hello! I am ChazE, inventor of the Booty Tickle Gambit. Start by moving a knight, then give your opponent free pieces and lure them into checkmate. You WILL play it.',praise:['Solid.','Nice.','Good.'],ok:['Fine.','Okay.'],warn:['Hmm.','Careful.'],bad:['Ouch.','Yikes.']},
@@ -649,7 +652,30 @@ function starMove(s){
   for(const m of rest.length?rest:ms){const v=-search(makeMove(s,m),1,-1e6,1e6,1)+Math.random()*30;if(v>bv){bv=v;best=m}}
   return best;
 }
+function dortMove(s){
+  const ms=legal(s);if(!ms.length)return null;
+  const me=s.turn,o=opp(me),b=s.board;
+  const rook=me==='w'?'R':'r';
+  const pick=a=>a[Math.random()*a.length|0];
+  const rooks=ms.filter(m=>m.piece===rook);
+  if(rooks.length){
+    // throw the rook where it gets captured
+    const sacs=rooks.filter(m=>{const nb=b.slice();nb[m.to]=rook;nb[m.from]=null;return attacked(nb,m.to,o)});
+    if(sacs.length&&Math.random()<.9)return pick(sacs);
+    const fw=m=>(me==='w'?-1:1)*((m.to>>3)-(m.from>>3));
+    rooks.sort((x,y)=>fw(y)-fw(x));
+    return rooks[Math.random()<.3?(Math.random()*rooks.length|0):0];
+  }
+  // no rook can move: free the rooks by pushing the a- and h-pawns, otherwise mostly stand around
+  const pawn=me==='w'?'P':'p';
+  const edgePush=ms.filter(m=>m.piece===pawn&&((m.from&7)===0||(m.from&7)===7));
+  if(edgePush.length&&Math.random()<.8)return pick(edgePush);
+  const idle=ms.filter(m=>!m.cap&&(m.piece.toLowerCase()==='k'||m.piece.toLowerCase()==='n'));
+  if(idle.length&&Math.random()<.6)return pick(idle);
+  return pick(ms);
+}
 function botMove(s,bot){
+  if(bot.style==='rooksac')return dortMove(s);
   if(bot.style==='furk'){const g=furkPick(s);if(g)return g}
   if(bot.style==='star'){const g=starMove(s);if(g)return g}
   if(bot.style==='gambit'){const g=chazeMove(s,bot);if(g)return g}
@@ -728,7 +754,7 @@ function accuracy(side){
 const moveNo=i=>(i>>1)+1+(i%2?'...':'.');
 
 /* ---------- Whiskers boss fight ---------- */
-let ARMY_SKILL=.3,ARMY_NOISE=25,BOSS_CD=2,BOSS_COCKY=.1,BOSS_BLUNDER=.1; // laser every 3rd turn, how often he plays a random safe move, how often his laser picks a random target
+let ARMY_SKILL=.3,ARMY_NOISE=25,BOSS_CD=1,BOSS_COCKY=.1,BOSS_BLUNDER=.1; // laser every other turn, how often he plays a random safe move, how often his laser picks a random target
 const BOSS_LINES={intro:'I warned you. Meow.',laser:['PEW PEW.','*laser eyes*','Vaporized. Meow.'],win:'Meow. Class dismissed.',lose:'Impossible... I let you win. Meow.'};
 const ARMY={id:'army',name:'The Army',eloText:'ARMY',bg:'#3c3a37',av:'♟',hi:'Charge! Get the cat!',cap:['For the king!','Got one!','Squeak!'],taken:[],win:'The cat is caught!',lose:'The cat wins. Retreat!'};
 const FORM_ICON={q:'♛',r:'♜',b:'♝',n:'♞',k:'♚',z:'💤'},FORM_NAME={q:'Queen',r:'Rook',b:'Bishop',n:'Knight',k:'King',z:'Stunned'};
@@ -854,7 +880,7 @@ const store={get(k,d){try{const v=localStorage.getItem('kf-'+k);return v===null?
 let theme=store.get('theme',0)%THEMES.length;
 const opts={mode:'cpu',bot:store.get('bot','sponge'),coach:'',color:'w',time:'0'};
 let laserMode=false,G,view='setup',sel=-1,flipped=false,thinking=false,drag=null,promoWait=null,aiTimer=null,ri=0,bubbleT=null;
-const botById=id=>BOTS.find(b=>b.id===id)||BOTS[1];
+const botById=id=>BOTS.find(b=>b.id===id)||BOTS.find(b=>b.id==='sponge');
 
 function makeGame(){
   const human=opts.color==='r'?(view==='game'?(Math.random()<.5?'w':'b'):'w'):opts.color;
@@ -1089,7 +1115,9 @@ function renderPlayers(s){
     const av=$(pos+'Av');
     if(G.mode==='cpu'&&c!==G.human){$(pos+'Name').innerHTML=`${G.bot.name}<span>(${G.asBoss?G.bot.eloText:G.boss?'BOSS':(G.bot.eloText||G.bot.elo)})</span>`;av.className='av';av.style.background=G.bot.bg;av.innerHTML=avInner(G.bot)}
     else if(G.asBoss){$(pos+'Name').innerHTML='You <span>(Whiskers)</span>';av.className='av';av.style.background='#e8a35a';av.innerHTML=avInner(botById('whiskers'))}
-    else{$(pos+'Name').textContent=G.mode==='cpu'?'You':(c==='w'?'White':'Black');av.className='av '+c;av.style.background='';av.innerHTML=pieceSVG('k',c)}
+    else{const A=(G.mode==='cpu'&&window.KF_acct)?KF_acct():null;
+      if(A){$(pos+'Name').innerHTML=`${esc(A.name)}<span>(${A.elo})</span>`;av.className='av';av.style.background='#3c3a37';av.innerHTML=A.inner}
+      else{$(pos+'Name').textContent=G.mode==='cpu'?'You':(c==='w'?'White':'Black');av.className='av '+c;av.style.background='';av.innerHTML=pieceSVG('k',c)}}
     const cp=capturedBy(c,s.board);
     $(pos+'Caps').innerHTML=G.boss?(c==='w'?'':cp.list+`<em>${bossTxt()}</em>`):cp.list+(cp.mat>0?`<em>+${Math.round(cp.mat/100)}</em>`:'');
   }
@@ -1168,7 +1196,7 @@ function doMove(m){
   else sn=san(s,m,all);
   if(G.boss&&c==='b'){ // after his turn: laser cooldown ticks, and he switches to a new way of moving (a laser leaves him stunned for a turn)
     G.boss.cd=m.laser?BOSS_CD:Math.max(0,G.boss.cd-1);
-    G.boss.form=m.laser?'z':nextForm(G.boss.form==='z'?null:G.boss.form);BF=G.boss.form;
+    G.boss.form=nextForm(G.boss.form==='z'?null:G.boss.form);BF=G.boss.form;
   }
   G.sans.push(sn);G.moves.push(m);G.states.push(n);
   if(G.started&&G.base)G.clock[c]+=G.inc;
@@ -1199,6 +1227,9 @@ function endGame(winner,why){
   if(!winner)title='Draw';else if(G.asBoss)title=winner==='b'?'Whiskers triumphs! 😼':'The army caught you 😿';else if(G.boss)title=winner==='w'?'Boss defeated! 😸':'Whiskers wins 😼';else if(G.mode==='cpu')title=winner===G.human?'You won!':'You lost';else title=(winner==='w'?'White':'Black')+' won';
   const toBoss=!G.boss&&G.mode==='cpu'&&G.coach&&G.coach.id==='whiskers'&&winner&&winner!==G.human;
   G.over={winner,title,why};
+  let eloHtml='';
+  if(window.KF_rate&&!G.rated&&G.mode==='cpu'&&!G.boss&&!G.asBoss&&G.bot){G.rated=true;
+    eloHtml=KF_rate({oppElo:G.bot.elo,score:!winner?.5:winner===G.human?1:0,w:1,unrated:G.coach?'Unrated: games with a coach do not change your Elo.':G.undone?'Unrated: you took a move back.':''})}
   if(G.asBoss)say(!winner?'A draw.':winner===G.human?G.bot.lose:G.bot.win);
   else if(G.boss)say(!winner?'A draw. Meow.':winner==='w'?BOSS_LINES.lose:BOSS_LINES.win);
   let firstWin=false;
@@ -1209,6 +1240,7 @@ function endGame(winner,why){
   $('endReview').innerHTML=toBoss?`<p class="boss">😾 Your coach Whiskers does not accept losing. The board shakes. Every black piece vanishes, and something small and orange sits down on the back rank...</p><button class="btn big" id="endBoss" style="margin-bottom:10px">Enter the boss fight</button>`
     :G.boss?(firstWin?`<p class="boss">🔓 You beat Whiskers! The Whiskers Section is now unlocked in the sidebar: fight him again any time, or play as him.</p><button class="btn big" id="endWhisk" style="margin-bottom:10px">Open the Whiskers Section</button>`:''):G.coach?`<button class="btn big" id="endRev" style="margin-bottom:10px">🎓 Game Review with ${G.coach.name}</button>`
     :`<p style="font-size:13px">Pick a coach before your next game to get a Game Review.</p>`;
+  if(eloHtml)$('endReview').insertAdjacentHTML('afterbegin',eloHtml);
   setTimeout(()=>{if(G.over&&view==='game')$('endOv').classList.add('show')},700);
 }
 function checkEnd(){
@@ -1424,7 +1456,7 @@ function undo(){
   pop();
   if(G.mode==='cpu'&&cur().turn!==G.human&&G.states.length>1)pop();
   G.an.length=Math.min(G.an.length,G.moves.length);
-  G.over=null;G.hint=null;$('endOv').classList.remove('show');sel=-1;
+  G.undone=true;G.over=null;G.hint=null;$('endOv').classList.remove('show');sel=-1;
   if(G.coach)G.cmsg={text:coachText(pick(['Okay, let us try that again.','Take your time and look for a better move.','Second chances are how we learn!']))};
   render();maybeAI();
 }
@@ -1456,6 +1488,1643 @@ $('hintBtn').onclick=()=>{
 
 $('logoPc').innerHTML=pieceSVG('n','w');$('phPc').innerHTML=pieceSVG('p','w');
 applyTheme();showSetup('cpu');
+</script>
+<script>
+/* ======================= GAME MODES ======================= */
+(function(){
+'use strict';
+const q=s=>document.querySelector(s);
+const K=(x,y)=>x+','+y;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const GL={w:{p:'♙',n:'♘',b:'♗',r:'♖',q:'♕',k:'♔'},b:{p:'♟',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'}};
+const PNAME={p:'Pawn',n:'Knight',b:'Bishop',r:'Rook',q:'Queen',k:'King'};
+const rnd=n=>Math.random()*n|0;
+let cleanup=null,ov,menu,playEl,titleEl,backBtn;
+
+/* ---------- styles + shell ---------- */
+const st=document.createElement('style');
+st.textContent=`
+#mdOv{position:fixed;inset:0;background:var(--bg);z-index:80;display:none;flex-direction:column}
+#mdOv.show{display:flex}
+.mdTop{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.mdTop h2{margin:0;font-size:19px;flex:1}
+#mdMenu{padding:22px;overflow:auto;flex:1}
+.mdGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;max-width:1100px;margin:0 auto}
+.mdCard{background:var(--panel);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.mdCard h3{margin:0;font-size:20px}.mdCard p{margin:0;color:var(--muted);font-size:13px}
+.mdCard ul{margin:0;padding-left:18px;color:var(--muted);font-size:12.5px;flex:1}
+.mdCard.horrorC{background:#1a0d0d;box-shadow:inset 0 0 0 1px #5a1515}
+#mdPlay{flex:1;display:flex;gap:18px;justify-content:center;align-items:flex-start;padding:14px;min-height:0;overflow:auto;flex-wrap:wrap}
+.mdBoard{position:relative;display:grid;width:var(--mb);height:var(--mb);flex-shrink:0;box-shadow:0 8px 30px rgba(0,0,0,.5);touch-action:none}
+.mdBoard .sq{cursor:pointer}
+.mdBoard .sq .pc{width:88%;height:88%}
+.mdSide{width:310px;background:var(--panel);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:10px;max-height:calc(var(--mb) + 6px);overflow:auto;flex-shrink:0}
+.mdSide h3{margin:0;font-size:17px}
+.mdSide .note{color:var(--muted);font-size:12.5px;margin:0}
+.mdSide .stat{font-weight:700;font-size:14px;padding:8px 10px;background:var(--panel2);border-radius:6px}
+.mdSide .log{background:var(--panel2);border-radius:6px;padding:8px 10px;font-size:12.5px;color:#cfcfcf;overflow:auto;min-height:60px;flex:1;max-height:260px}
+.mdSide .log div{padding:1px 0}
+.mdSide .row{display:flex;gap:8px;flex-wrap:wrap}
+.mdSide .row .btn{flex:1;font-size:13px;padding:8px 6px}
+.mdSide .banner{padding:12px;border-radius:8px;background:#2f2d2a;text-align:center;font-weight:800;font-size:16px}
+.crown{position:absolute;right:3%;top:1%;font-size:calc(var(--mb)/8*.3);color:#ffd23f;text-shadow:0 0 4px #000,0 0 2px #000;z-index:5;pointer-events:none;line-height:1}
+.crown.rev{color:#ff6a3d}
+.sq.pick::before{content:"";position:absolute;inset:0;background:rgba(70,150,255,.45)}
+.chipRow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+/* open world */
+.owRow{display:flex;align-items:center;gap:8px;width:100%;background:var(--panel2);border:0;border-radius:6px;padding:4px 8px;color:#eee;font-size:12.5px;text-align:left}
+.owRow:hover{background:#34322f}.owRow.mine{box-shadow:inset 3px 0 0 var(--accent)}.owRow.foe{box-shadow:inset 3px 0 0 #c0392b}
+.owRow .pc{width:26px!important;height:26px!important;filter:none;cursor:pointer;position:static}
+.owRow em{margin-left:auto;font-style:normal;color:#ffb347;font-size:11px}
+.owList{display:flex;flex-direction:column;gap:3px;overflow:auto;min-height:60px;flex:1}
+.owPad{display:grid;grid-template-columns:repeat(3,46px);gap:4px;justify-content:center}
+.owPad .btn{padding:6px 0;font-size:15px}
+.mdBoard .sq .co{position:absolute;left:3px;top:1px;font-size:calc(var(--mb)/10*.17);color:rgba(0,0,0,.35);z-index:1}
+/* four player */
+.halo{position:absolute;width:86%;height:86%;border-radius:50%;opacity:.92;z-index:2;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35)}
+.void{background:transparent}
+.pRow{display:flex;align-items:center;gap:8px;background:var(--panel2);border-radius:6px;padding:7px 10px;font-weight:700;font-size:13.5px}
+.pRow i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.pRow.out{opacity:.4;text-decoration:line-through}.pRow.turn{box-shadow:inset 3px 0 0 #fff}
+.pRow span{margin-left:auto;color:var(--muted);font-weight:600}
+/* boss */
+.horror{--light:#3b3333;--dark:#1d1818;box-shadow:0 0 70px rgba(150,0,0,.6),0 8px 30px #000}
+.horror .sq.dz::after{content:"";position:absolute;inset:0;background:rgba(170,0,0,.26);pointer-events:none}
+.bsCells{position:absolute;inset:0;display:grid}
+#bsBoss{position:absolute;pointer-events:none;z-index:6;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #7a0000,0 0 30px 8px rgba(255,0,0,.55);transition:left .55s cubic-bezier(.6,0,.3,1),top .55s cubic-bezier(.6,0,.3,1);animation:bsIdle 2.2s ease-in-out infinite}
+@keyframes bsIdle{0%,100%{transform:scale(1) rotate(-1deg)}50%{transform:scale(1.06) rotate(1deg)}}
+.bsVig{position:absolute;inset:0;pointer-events:none;z-index:7;background:radial-gradient(circle,transparent 38%,rgba(0,0,0,.88));animation:bsFlick 5s infinite}
+@keyframes bsFlick{0%,100%{opacity:.85}47%{opacity:.85}48%{opacity:.45}50%{opacity:.9}52%{opacity:.6}54%{opacity:.85}}
+.bsRed{position:absolute;inset:0;pointer-events:none;z-index:8;background:#c00;opacity:0}
+.bsSlash{position:absolute;height:6px;background:linear-gradient(90deg,rgba(255,0,0,0),#ff2a2a,#fff);z-index:7;pointer-events:none;border-radius:3px;box-shadow:0 0 12px #f00;transform-origin:0 50%;animation:bsSlash .9s forwards}
+@keyframes bsSlash{0%{opacity:1}100%{opacity:0}}
+@keyframes bsShake{0%,100%{transform:translate(0)}20%{transform:translate(-7px,4px)}40%{transform:translate(6px,-5px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(4px,5px)}}
+.shake{animation:bsShake .45s}
+.hpBar{height:18px;background:#2a0a0a;border-radius:9px;overflow:hidden;box-shadow:inset 0 0 0 2px #5a1515}
+.hpBar b{display:block;height:100%;background:linear-gradient(90deg,#7a0000,#ff2a2a);transition:width .4s}
+.bossSay{color:#ff7b7b;font-style:italic;font-weight:700;min-height:20px}
+/* setup screen, coach, cover */
+.mdSetup{width:min(780px,100%);background:var(--panel);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:16px}
+.mdSetup h3{margin:0;font-size:22px}
+.mdSetup .sub{margin:0;color:var(--muted);font-size:13px}
+.mdChips{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
+.mdSeat{background:var(--panel2);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.mdSeat .lbl{margin:0;display:flex;align-items:center;gap:7px}
+.mdSeat .lbl i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.mdSeat .chip{background:#2b2926}.mdSeat .chip.on{background:#34322f;border-color:var(--accent)}
+.mdSide .coachbox{border-radius:8px;padding:10px}
+.mdSide .coachbox .msg p{font-size:13px}
+.mdSide .coachbox .av{width:40px;height:40px}
+.pRow .av{width:24px;height:24px;border-radius:5px;font-size:15px;flex-shrink:0}
+.mdCover{position:absolute;inset:0;z-index:40;background:rgba(20,19,18,.95);display:flex;align-items:center;justify-content:center;padding:14px}
+.mdCover .card{max-width:340px}
+.mdCover .coverNote{margin:0 0 14px;background:#fff;color:#222;border-radius:8px;padding:8px 10px;font-size:13px;text-align:left}
+.sq.cheat{box-shadow:inset 0 0 0 3px #10a37f,inset 0 0 20px #10a37f}
+.mdBoard.rot{transform:rotate(180deg)}
+.mdBoard.rot .pc,.mdBoard.rot .co,.mdBoard.rot .crown,.mdBoard.rot .mdCover{transform:rotate(180deg)}
+`;
+document.head.appendChild(st);
+
+document.body.insertAdjacentHTML('beforeend',`
+<div id="mdOv">
+ <div class="mdTop"><button class="btn" id="mdBack" hidden>← Modes</button><h2 id="mdTitle">🎮 Game Modes</h2><button class="btn" id="mdClose">✕ Close</button></div>
+ <div id="mdMenu"><div class="mdGrid">
+  <div class="mdCard"><h3>🌍 Open World</h3><p>Chess on an infinite board. Nothing stops a piece but other pieces. Play a bot or a friend.</p>
+   <ul><li>No edges: pieces and pawns can run in any direction</li><li>Sliding pieces reach up to 16 squares</li><li>The camera shows 10×10 squares. When pieces leave the screen a sidebar appears: click one to jump the camera to it</li><li>Drag the board, or use arrows / WASD, to look around</li><li>Pawns promote on the far back rank. No castling or en passant</li><li>Pick your bot opponent, or play a friend on the same screen</li></ul>
+   <button class="btn big go" data-mode="open">Play Open World</button></div>
+  <div class="mdCard"><h3>✚ 4-Sided Chess</h3><p>You against three bots (or two friends against two bots) on a big cross-shaped board.</p>
+   <ul><li>14×14 board, four armies, turns go clockwise</li><li>Pick which bot plays each other color. Local 2 Player: you and a friend are Red and Yellow, bots play Blue and Green</li><li>No check: the king is captured like any other piece</li><li>Lose your king and you are out. Last king standing wins</li><li>Pawns promote on their 8th rank (the middle of the board)</li></ul>
+   <button class="btn big go" data-mode="four">Play 4-Sided Chess</button></div>
+  <div class="mdCard"><h3>👑 Secret Queen</h3><p>Normal chess, but one piece on each side is secretly a queen. Play a bot or a friend.</p>
+   <ul><li>Before the game you secretly pick one of your pieces (not the king or queen)</li><li>It moves like a queen but still looks like itself</li><li>Your opponent does the same, and you can't see which piece it is</li><li>Local 2 Player: the board is covered between turns so secrets stay secret</li><li>A secret queen is revealed when it makes a move its disguise couldn't, or when it is captured</li></ul>
+   <button class="btn big go" data-mode="secret">Play Secret Queen</button></div>
+  <div class="mdCard"><h3>🤖 ChatGPT Chess</h3><p>Play the famous chess menace. It is very confident. It is very wrong.</p>
+   <ul><li>You play normal chess as White</li><li>ChatGPT makes <b>illegal moves</b>, <b>changes its pieces</b>, <b>spawns new ones</b> and brings captured ones back</li><li>It will even try to escape checkmate by deleting your pieces</li><li>Cheated squares glow green, and every cheat is logged. Choose how unhinged it gets</li></ul>
+   <button class="btn big go" data-mode="gpt">Play ChatGPT</button></div>
+  <div class="mdCard horrorC"><h3>🩸 Teamwork</h3><p>A horror boss fight. You and an AI ally (or a friend) against something that should not be on a chess board.</p>
+   <ul><li>16×16 board, two armies side by side: yours and your ally's</li><li>The boss charges like a queen and captures <b>every</b> piece along its path (up to 3 per charge)</li><li>Your pieces can't capture each other. Capture the boss's square to damage him and bring a fallen piece back</li><li>Empty the boss's health bar. Each king has 2 hearts: the boss wounds a king once, then kills him. Lose your king and it is over</li><li>Pick which bot is your ally, or let a friend play the second army</li></ul>
+   <button class="btn big go" data-mode="boss">Face the boss</button></div>
+ </div></div>
+ <div id="mdPlay" hidden></div>
+</div>`);
+ov=q('#mdOv');menu=q('#mdMenu');playEl=q('#mdPlay');titleEl=q('#mdTitle');backBtn=q('#mdBack');
+const nb=document.createElement('button');nb.className='nav';nb.id='navModes';nb.innerHTML='<i>🎮</i>Game Modes';
+document.getElementById('navFriend').after(nb);
+
+function fit(){const B=Math.max(320,Math.min(innerHeight-110,innerWidth-380,780));ov.style.setProperty('--mb',B+'px')}
+addEventListener('resize',fit);fit();
+function stop(){if(cleanup){try{cleanup()}catch(e){}cleanup=null}}
+function showMenu(){stop();menu.hidden=false;playEl.hidden=true;playEl.innerHTML='';backBtn.hidden=true;titleEl.textContent='🎮 Game Modes'}
+function start(title,fn){stop();menu.hidden=true;playEl.hidden=false;playEl.innerHTML='';backBtn.hidden=false;titleEl.textContent=title;fit();fn(playEl)}
+nb.onclick=()=>{showMenu();ov.classList.add('show')};
+q('#mdClose').onclick=()=>{stop();ov.classList.remove('show')};
+backBtn.onclick=showMenu;
+menu.addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;BF=null;
+  const m=b.dataset.mode;start(TITLES[m],root=>openSetup(m,root))});
+
+const logAdd=(arr,t,max=60)=>{arr.push(t);if(arr.length>max)arr.shift()};
+const logHtml=a=>a.slice().reverse().map(t=>`<div>${t}</div>`).join('');
+
+/* ---------- shared: setup screen, coach and bot helpers ---------- */
+const TITLES={open:'🌍 Open World',four:'✚ 4-Sided Chess',secret:'👑 Secret Queen',boss:'🩸 Teamwork: Boss Fight',gpt:'🤖 ChatGPT Chess'};
+const CFG0={open:{two:false,opp:'sponge',coach:''},secret:{two:false,opp:'sponge',coach:''},four:{two:false,bots:['sponge','keis','verity'],coach:''},boss:{two:false,opp:'sponge',coach:''},gpt:{chaos:'chaotic',coach:''}};
+const CFG=(()=>{const s=store.get('mdcfg',{})||{},o={};for(const k in CFG0){o[k]=Object.assign({},CFG0[k],s[k]||{});if(o[k].bots)o[k].bots=o[k].bots.slice(0,3)}return o})();
+const bot_=id=>BOTS.find(b=>b.id===id)||BOTS.find(b=>b.id==='sponge')||BOTS[0];
+const rpick=a=>a[Math.random()*a.length|0];
+const short=b=>b.name.replace('Baron ','').replace('The ','');
+const cap1=t=>t.charAt(0).toUpperCase()+t.slice(1);
+const quip=(b,k)=>{const v=b&&b[k];if(!v||!v.length)return null;return `🗨 ${esc(b.name)}: “${esc(typeof v==='string'?v:rpick(v))}”`};
+function rate(loss,T){return loss<=0?'Best':loss<=T[0]?'Excellent':loss<=T[1]?'Good':loss<=T[2]?'Inaccuracy':loss<=T[3]?'Mistake':'Blunder'}
+function coachLine(C,cls,extra){
+  if(C.only)return rpick(C.only);
+  const arr=(cls==='Best'||cls==='Excellent')?C.praise:cls==='Good'?C.ok:cls==='Inaccuracy'?C.warn:C.bad;
+  return rpick(arr)+(extra?' '+extra:'');
+}
+function coachBox(C,m,can){
+  return `<div class="coachbox">${avatar(C)}<div class="msg"><b>${esc(C.name)} 🎓${m.cls?` <span class="tag">${icon(m.cls)}${m.cls}</span>`:''}</b><p>${esc(m.text)}</p><div class="crow"><button class="btn" id="cHint"${can?'':' disabled'}>💡 Hint</button></div></div></div>`;
+}
+const RUN=()=>({open:modeOpen,four:modeFour,secret:modeSecret,boss:modeBoss,gpt:modeGPT});
+function openSetup(mode,root){
+  stop();root.innerHTML='';
+  const c=CFG[mode],el=document.createElement('div');el.className='mdSetup';root.appendChild(el);
+  const SEATS=[['#2f6fed','Blue'],['#e8c21a','Yellow'],['#2ea043','Green']];
+  const chip=(b,attr,on,label)=>`<button class="chip${on?' on':''}" ${attr}>${avatar(b)}<small>${esc(label||short(b))}</small><small><b>${b.eloText||b.elo}</b></small></button>`;
+  const D={
+    open:['You play White against a bot.','Two players share this screen: one plays White, the other Black.'],
+    secret:['You play White against a bot. You secretly pick a queen, and so does the bot.','Pass and play: each player secretly picks a queen. The board is covered between turns so nobody sees the other player\'s secret.'],
+    four:['You are Red. Pick the bots that play Blue, Yellow and Green.','Player 1 is Red and Player 2 is Yellow, sharing this screen. Pick the two bots that play Blue and Green.'],
+    gpt:['You play White against ChatGPT, the world-famous chess menace.',''],
+    boss:['You are Blue. Pick the bot that fights beside you as your ally (Green).','Player 1 (Blue) and Player 2 (Green) fight the boss together, taking turns on this screen.']
+  }[mode];
+  function paint(){
+    const two=c.two;
+    let h=`<h3>${TITLES[mode]}</h3>`;
+    if(mode==='gpt'){h+=`<div><div class="lbl">Chaos level</div><div class="mdChips" style="grid-template-columns:repeat(3,1fr)">${Object.entries(GPT_LEVELS).map(([k,v])=>`<button class="chip${c.chaos===k?' on':''}" data-chaos="${k}"><div class="av" style="background:#10a37f;font-size:24px">${v.e}</div><small>${v.n}</small></button>`).join('')}</div><div class="info">${avatar(GPTBOT)}<div><h3>ChatGPT</h3><p>${esc(D[0])} ${esc(GPT_LEVELS[c.chaos].d)} It can make <b>illegal moves</b>, <b>change its own pieces</b>, <b>spawn new ones</b>, bring captured pieces back and even escape checkmate.</p></div></div></div>`}
+    else h+=`<div><div class="lbl">Players</div><div class="seg" id="suP"><button data-v="1" class="${two?'':'on'}">🤖 You vs Bots</button><button data-v="2" class="${two?'on':''}">👥 Local 2 Player</button></div><p class="sub" style="margin-top:8px">${esc(D[two?1:0])}</p></div>`;
+    if(mode==='four'){
+      for(const i of(two?[0,2]:[0,1,2]))
+        h+=`<div class="mdSeat"><div class="lbl"><i style="background:${SEATS[i][0]}"></i>${SEATS[i][1]} is played by</div><div class="mdChips">${BOTS.map(b=>chip(b,`data-seat="${i}" data-id="${b.id}"`,b.id===c.bots[i])).join('')}</div></div>`;
+    }else if(mode!=='gpt'&&!two){
+      const b=bot_(c.opp);
+      h+=`<div><div class="lbl">${mode==='boss'?'Choose your ally':'Choose your opponent'}</div><div class="mdChips">${BOTS.map(x=>chip(x,`data-opp="${x.id}"`,x.id===c.opp)).join('')}</div><div class="info">${avatar(b)}<div><h3>${esc(b.name)}<span>${b.eloText||b.elo}</span></h3><p>${esc(b.bio)}${mode==='boss'?' Their skill decides how well they dodge and hit the boss.':''}</p></div></div></div>`;
+    }
+    const cb=c.coach?bot_(c.coach):null,C=cb?coachOf(cb):null;
+    h+=`<div><div class="lbl">Choose a coach <span>· optional, any character's coach version</span></div><div class="mdChips"><button class="chip${c.coach?'':' on'}" data-coach=""><div class="av" style="background:#3c3a37;font-size:20px">✕</div><small>No coach</small><small><b>&nbsp;</b></small></button>${BOTS.map(x=>chip(x,`data-coach="${x.id}"`,x.id===c.coach,'🎓 '+short(x))).join('')}</div>`;
+    h+=C?`<div class="info">${avatar(C)}<div><h3>${esc(C.name)} 🎓</h3><p>Sits beside you while you play: a 💡 Hint button and feedback on your moves${two?', for whichever player is to move':''}.${C.id==='whiskers'?' <b style="color:#e8b928">Warning: he does not like losing.</b>':''}</p></div></div></div>`
+      :`<div class="info"><div class="av" style="background:#3c3a37;font-size:22px">✕</div><div><h3>No coach</h3><p>A normal game. Pick any character's coach version to get hints and feedback.</p></div></div></div>`;
+    h+=`<button class="btn big" id="suGo">Play</button>`;
+    el.innerHTML=h;
+  }
+  el.onclick=e=>{
+    const t=e.target.closest('button');if(!t)return;
+    if(t.dataset.chaos!==undefined){c.chaos=t.dataset.chaos;paint();return}
+    if(t.closest('#suP')){c.two=t.dataset.v==='2';paint();return}
+    if(t.dataset.opp!==undefined){c.opp=t.dataset.opp;paint();return}
+    if(t.dataset.seat!==undefined){c.bots[+t.dataset.seat]=t.dataset.id;paint();return}
+    if(t.dataset.coach!==undefined){c.coach=t.dataset.coach;paint();return}
+    if(t.id==='suGo'){store.set('mdcfg',CFG);const cfg=Object.assign({},c);if(c.bots)cfg.bots=c.bots.slice();root.innerHTML='';RUN()[mode](root,cfg,()=>openSetup(mode,root))}
+  };
+  paint();
+}
+
+/* =================================================================== MODE: SECRET QUEEN */
+function modeSecret(root,cfg,back){
+  const TWO=!!cfg.two,BOT=TWO?null:bot_(cfg.opp),C=cfg.coach?coachOf(bot_(cfg.coach)):null;
+  let S=null,timer=0,flip=false;
+  root.innerHTML='<div class="mdBoard" id="sqB" style="grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr)"></div><aside class="mdSide" id="sqS"></aside>';
+  const B=q('#sqB'),SD=q('#sqS');
+  cleanup=()=>clearTimeout(timer);
+  const nameOf=c=>TWO?(c==='w'?'White':'Black'):(c==='w'?'You':BOT.name);
+  const secOk=p=>!!p&&p.toLowerCase()!=='k'&&p.toLowerCase()!=='q';
+  function fits(orig,c,from,to,isCap){
+    const dr=(to>>3)-(from>>3),df=(to&7)-(from&7),ar=Math.abs(dr),af=Math.abs(df);
+    if(orig==='n')return(ar===1&&af===2)||(ar===2&&af===1);
+    if(orig==='b')return ar===af;
+    if(orig==='r')return dr===0||df===0;
+    if(orig==='p'){const d=c==='w'?-1:1,start=c==='w'?6:1;
+      if(df===0&&!isCap)return dr===d||(dr===2*d&&(from>>3)===start);
+      return af===1&&dr===d&&isCap}
+    return true;
+  }
+  function newGame(){
+    clearTimeout(timer);
+    S={state:startState(),phase:'pick',pickSide:'w',cover:null,coverNote:null,sec:{w:null,b:null},sel:-1,moves:[],log:[],over:null,last:null,busy:false,hint:null,cm:null};
+    if(C)S.cm={text:C.only?C.hello:C.hello+' First, pick one of your pieces to be the secret queen.'};
+    logAdd(S.log,TWO?'White: secretly pick one of your pieces to be your secret queen.':'Pick one of your pieces to be your secret queen.');
+    if(BOT&&BOT.hi)logAdd(S.log,`🗨 ${esc(BOT.name)}: “${esc(BOT.hi)}”`);
+    draw();
+  }
+  function lock(c,i){
+    const b=S.state.board;
+    S.sec[c]={sq:i,orig:b[i].toLowerCase(),revealed:false};b[i]=c==='w'?'Q':'q';S.hint=null;
+    if(!TWO){ // the bot secretly picks too
+      const cand=[];for(let k=0;k<16;k++)if(secOk(b[k]))cand.push(k);
+      const pk=cand[rnd(cand.length)];S.sec.b={sq:pk,orig:b[pk],revealed:false};b[pk]='q';
+      S.phase='play';S.log=[];
+      logAdd(S.log,`Your secret queen is locked in: your ${PNAME[S.sec.w.orig].toLowerCase()} on ${sqName(i)}. ${esc(BOT.name)} has chosen too...`);
+      if(C)S.cm={text:C.only?C.hello:'Good pick. Now play: the secret piece moves like a queen, but nobody knows which one it is.'};
+      return;
+    }
+    if(c==='w'){S.pickSide='b';S.cover='b';S.coverNote=null;logAdd(S.log,'White has chosen a secret queen.')}
+    else{S.phase='play';S.cover='w';S.coverNote=null;S.log=[];logAdd(S.log,'Both players have chosen. White to move.')}
+  }
+  /* the position as 'forSide' sees it: the other side's hidden queen still looks like its disguise */
+  function viewFor(forSide){
+    const vb=S.state.board.slice(),o=S.sec[opp(forSide)];
+    if(o&&!o.revealed&&o.sq>=0)vb[o.sq]=opp(forSide)==='w'?o.orig.toUpperCase():o.orig.toLowerCase();
+    return Object.assign({},S.state,{board:vb});
+  }
+  function coachEval(c){
+    const s=S.state,v=viewFor(c),out=[];
+    for(const m of legal(s)){
+      if(m.promo&&m.promo!=='q')continue;
+      const nt=makeMove(s,m);
+      const sc=(!legal(nt).length&&inCheck(nt))?99999:-search(makeMove(v,m),1,-1e6,1e6,1);
+      out.push({m,v:sc});
+    }
+    out.sort((a,b)=>b.v-a.v);return out;
+  }
+  const shownOf=(c,m)=>{const sc=S.sec[c];return(sc&&sc.sq===m.from&&!sc.revealed)?sc.orig:m.piece.toLowerCase()};
+  function coachRate(m,c){
+    const r=coachEval(c),best=r[0];
+    const pl=r.find(e=>e.m.from===m.from&&e.m.to===m.to&&e.m.promo===m.promo);
+    if(!best||!pl)return null;
+    const loss=Math.max(0,clampv(best.v)-clampv(pl.v));
+    const cls=pl===best?'Best':rate(Math.max(.1,loss),[25,80,160,300]);
+    let ex='';
+    const sc=S.sec[c],secretBest=sc&&sc.sq===best.m.from&&!sc.revealed;
+    if(cls==='Best'||cls==='Excellent'){if(m.cap)ex=`It wins a ${PN[m.cap]}.`}
+    else ex=secretBest?'A stronger move was available.':`Better was ${san(S.state,best.m,r.map(e=>e.m))}.`;
+    return{cls,text:(TWO?nameOf(c)+': ':'')+coachLine(C,cls,ex)};
+  }
+  function hintNow(){
+    if(!C||!S||S.over||S.cover||S.busy)return;
+    const c=TWO?(S.phase==='pick'?S.pickSide:S.state.turn):'w';
+    if(S.phase==='pick'){
+      const sq=c==='w'?55:15;S.hint={from:sq,to:sq};
+      S.cm={text:C.only?rpick(C.only):'A side pawn is easy to forget about. Then it suddenly zooms across the board like a queen. Or pick any piece you like.'};
+      draw();return;
+    }
+    if(S.state.turn!==c)return;
+    const r=coachEval(c);if(!r.length)return;
+    const m=r[0].m;S.hint={from:m.from,to:m.to};
+    S.cm={text:(TWO?nameOf(c)+': ':'')+(C.only?rpick(C.only):`Try ${GL[c][shownOf(c,m)]} ${sqName(m.from)} to ${sqName(m.to)}.`)};
+    draw();
+  }
+  function coverHtml(){
+    const c=S.cover,nm=nameOf(c);
+    const msg=S.phase==='pick'?`${nm} now secretly picks a queen. ${nameOf(opp(c))}, look away!`:`It is ${nm}'s turn.`;
+    return `<div class="mdCover"><div class="card"><h2>Pass to ${nm}</h2><p>${msg}</p>${S.coverNote&&C?`<div class="coverNote">🎓 ${esc(C.name)}: ${esc(S.coverNote)}</div>`:''}<button class="btn big go" id="sqGo">I'm ${nm}: show the board</button></div></div>`;
+  }
+  function draw(){
+    const s=S.state,b=s.board;let h='';
+    const chk=!S.over&&inCheck(s)?kingSq(b,s.turn):-1;
+    const viewer=S.cover?null:(TWO?(S.phase==='pick'?S.pickSide:s.turn):'w');
+    const tg=new Set(S.moves.map(m=>m.to));
+    for(let i=0;i<64;i++){
+      const r=i>>3,f=i&7;let cls='sq'+((r+f)%2?' d':'');
+      if(S.last&&(S.last.from===i||S.last.to===i))cls+=' hl';
+      if(S.hint&&(S.hint.from===i||S.hint.to===i))cls+=' hint';
+      if(i===S.sel)cls+=' sel';if(i===chk)cls+=' chk';
+      const p=b[i];let inner='';
+      if(S.phase==='pick'&&!S.cover&&!S.over&&p&&colOf(p)===S.pickSide&&secOk(p))cls+=' pick';
+      if(p){const c=colOf(p);let t=p.toLowerCase();const sc=S.sec[c];const isSec=!!(sc&&sc.sq===i);
+        if(isSec)t=sc.orig;
+        inner+=pieceSVG(t,c);
+        if(isSec&&(c===viewer||sc.revealed))inner+=`<span class="crown${sc.revealed?' rev':''}" title="Secret queen">♛</span>`}
+      if(tg.has(i))inner+=p?'<span class="ring"></span>':'<span class="dot"></span>';
+      if(f===0)inner+=`<span class="co">${8-r}</span>`;
+      h+=`<div class="${cls}" data-i="${i}">${inner}</div>`;
+    }
+    if(S.cover)h+=coverHtml();
+    B.classList.toggle('rot',flip);
+    B.innerHTML=h;side(viewer);
+  }
+  function side(viewer){
+    let h=`<h3>👑 Secret Queen <span class="note">${TWO?'· Local 2 Player':'vs '+esc(BOT.name)}</span></h3>`;
+    const cur=TWO?(S.phase==='pick'?S.pickSide:S.state.turn):'w';
+    if(S.over){const w=S.over.win;
+      h+=`<div class="banner">${w==null?'Draw':TWO?nameOf(w)+' won! 🎉':w==='w'?'You won! 🎉':esc(BOT.name)+' won'}<br><small style="font-weight:500;color:var(--muted)">${S.over.why}</small></div>`;
+      const a=S.sec.w,c=S.sec.b;
+      const desc=(x,own)=>x?(x.sq>=0?`${PNAME[x.orig].toLowerCase()} (now on ${sqName(x.sq)})`:`${PNAME[x.orig].toLowerCase()} (captured)`):'?';
+      h+=`<p class="note">${TWO?"White's":'Your'} secret queen was the ${desc(a)}. ${TWO?"Black's":esc(BOT.name)+"'s"} was the ${desc(c)}.</p>`}
+    else if(S.cover)h+=`<div class="stat">Pass the device to ${nameOf(S.cover)}</div>`;
+    else if(S.phase==='pick')h+=`<div class="stat">${TWO?nameOf(S.pickSide)+': click':'Click'} one of your pieces (not the king or queen) to make it your secret queen. Blue squares can be picked.</div>`;
+    else h+=`<div class="stat">${TWO?nameOf(S.state.turn)+' to move':S.state.turn==='w'?'Your move':esc(BOT.name)+' is thinking...'}${inCheck(S.state)?' · CHECK':''}</div>`;
+    if(viewer&&S.sec[viewer]&&!S.over){const a=S.sec[viewer];h+=`<p class="note">🤫 ${TWO?nameOf(viewer)+"'s":'Your'} secret queen: the ${PNAME[a.orig].toLowerCase()} ${a.sq>=0?'on '+sqName(a.sq):'(it was captured)'}. ${a.revealed?'<b>It has been revealed.</b>':'Nobody knows.'}</p>`}
+    if(C&&!S.cover)h+=coachBox(C,S.cm||{text:C.hello},!S.over&&!S.busy&&(TWO||S.phase==='pick'||S.state.turn==='w'));
+    h+=`<div class="log" id="sqLog">${logHtml(S.log)}</div><div class="row"><button class="btn go" id="sqRe">Rematch</button><button class="btn" id="sqSet">⚙ Setup</button><button class="btn" id="sqFlip">⇅ Flip</button></div>`;
+    SD.innerHTML=h;
+  }
+  function aiPick(){
+    const s=S.state,ms=legal(s);if(!ms.length)return null;
+    const bot=BOT;
+    if(bot.style==='rooksac')return dortMove(s);
+    if(Math.random()<(bot.blunder||0))return ms[rnd(ms.length)];
+    const vb=s.board.slice(),hs=S.sec.w;
+    if(hs&&!hs.revealed&&hs.sq>=0)vb[hs.sq]=hs.orig.toUpperCase(); // the AI does not know about your secret queen
+    const view=Object.assign({},s,{board:vb});
+    let best=ms[0],bv=-1e9;const d=Math.max(1,(bot.depth||2)-1);
+    for(const m of ms){
+      const nt=makeMove(s,m);
+      if(!legal(nt).length&&inCheck(nt))return m;
+      const v=-search(makeMove(view,m),d,-1e6,1e6,1)+(Math.random()*2-1)*(bot.noise||0);
+      if(v>bv){bv=v;best=m}
+    }
+    return best;
+  }
+  function doMove(m){
+    const s=S.state,c=s.turn,me=S.sec[c],them=S.sec[opp(c)],human=TWO||c==='w';
+    const fb=(C&&human)?coachRate(m,c):null;
+    const shown=(S.sec[c]&&S.sec[c].sq===m.from&&!S.sec[c].revealed)?S.sec[c].orig:m.piece.toLowerCase();
+    const ns=makeMove(s,m);let note='';
+    if(me&&me.sq===m.from){
+      if(!me.revealed&&!fits(me.orig,c,m.from,m.to,!!m.cap)){me.revealed=true;note=` 👑 It moved like a queen! That ${PNAME[me.orig].toLowerCase()} was a secret queen!`}
+      me.sq=m.to}
+    if(them&&them.sq===m.to){them.sq=-1;if(!them.revealed){them.revealed=true;note+=` 👑 The captured ${PNAME[them.orig].toLowerCase()} was a secret queen!`}}
+    logAdd(S.log,`${esc(nameOf(c))}: ${GL[c][shown]} ${sqName(m.from)}${m.cap?'x':'→'}${sqName(m.to)}${m.promo?'=Q':''}${m.castle?' (castles)':''}${note}`);
+    if(BOT&&m.cap){const t=c==='b'?(Math.random()<.4?quip(BOT,'cap'):null):(Math.random()<.35?quip(BOT,'taken'):null);if(t)logAdd(S.log,t)}
+    S.state=ns;S.last={from:m.from,to:m.to};S.sel=-1;S.moves=[];S.hint=null;
+    const ls=legal(ns);
+    if(!ls.length)S.over=inCheck(ns)?{win:c,why:'Checkmate'}:{win:null,why:'Stalemate'};
+    else if(ns.half>=100)S.over={win:null,why:'50-move draw'};
+    if(S.over&&!TWO&&window.KF_rateText){const rt=KF_rateText({oppElo:BOT.elo,score:S.over.win==null?.5:S.over.win==='w'?1:0,w:.5,unrated:C?'Unrated: games with a coach do not change your Elo.':''});if(rt)logAdd(S.log,'📈 '+esc(rt))}
+    if(S.over){for(const k of['w','b'])if(S.sec[k])S.sec[k].revealed=true;
+      if(BOT){const t=S.over.win==='b'?BOT.win:S.over.win==='w'?BOT.lose:null;if(t)logAdd(S.log,`🗨 ${esc(BOT.name)}: “${esc(t)}”`)}}
+    if(TWO&&!S.over){
+      S.cover=ns.turn;S.coverNote=fb?`${nameOf(c)}'s move: ${fb.cls}. ${fb.text}`:null;
+      S.cm=C?{text:`${nameOf(ns.turn)}, it is your move. Press Hint if you want help.`}:null;
+    }else if(fb)S.cm=fb;
+    draw();maybeAI();
+  }
+  function maybeAI(){
+    if(TWO||!S||S.over||S.phase!=='play'||S.state.turn!=='b')return;
+    S.busy=true;timer=setTimeout(()=>{S.busy=false;const m=aiPick();if(m)doMove(m)},550);
+  }
+  B.onclick=e=>{
+    if(e.target.closest('#sqGo')){if(S.cover){S.cover=null;draw()}return}
+    const c=e.target.closest('.sq');if(!c||!S||S.over||S.busy||S.cover)return;const i=+c.dataset.i,b=S.state.board;
+    if(S.phase==='pick'){const p=b[i];if(secOk(p)&&colOf(p)===S.pickSide){lock(S.pickSide,i);draw();maybeAI()}return}
+    const me=TWO?S.state.turn:'w';
+    if(S.state.turn!==me)return;
+    const mv=S.sel>=0&&S.moves.find(m=>m.to===i);
+    if(mv){doMove(mv);return}
+    const p=b[i];
+    if(p&&colOf(p)===me){S.sel=i;S.moves=legal(S.state).filter(m=>m.from===i&&(!m.promo||m.promo==='q'))}else{S.sel=-1;S.moves=[]}
+    draw();
+  };
+  SD.onclick=e=>{
+    const t=e.target.closest('button');if(!t)return;
+    if(t.id==='cHint'){hintNow();return}
+    if(t.id==='sqRe'){newGame();return}
+    if(t.id==='sqSet'){back();return}
+    if(t.id==='sqFlip'){flip=!flip;draw()}
+  };
+  newGame();
+}
+
+/* =================================================================== MODE: OPEN WORLD */
+function modeOpen(root,cfg,back){
+  const VN=10,RANGE=16,TWO=!!cfg.two,BOT=TWO?null:bot_(cfg.opp),C=cfg.coach?coachOf(bot_(cfg.coach)):null;
+  let W=null,timer=0,drag=null;
+  root.innerHTML='<div class="mdBoard" id="owB"></div><aside class="mdSide" id="owS"></aside>';
+  const B=q('#owB'),SD=q('#owS');
+  B.style.gridTemplateColumns=`repeat(${VN},1fr)`;B.style.gridTemplateRows=`repeat(${VN},1fr)`;
+  const col=p=>p===p.toUpperCase()?'w':'b';
+  const isHuman=c=>TWO||c==='w';
+  const nameOf=c=>TWO?(c==='w'?'White':'Black'):(c==='w'?'You':BOT.name);
+  const myside=()=>TWO?W.turn:'w';
+  function fresh(){
+    const cells=new Map(),bk='rnbqkbnr';
+    for(let x=0;x<8;x++){cells.set(K(x,0),bk[x]);cells.set(K(x,1),'p');cells.set(K(x,6),'P');cells.set(K(x,7),bk[x].toUpperCase())}
+    W={cells,turn:'w',sel:null,moves:[],ox:-1,oy:-1,over:null,last:null,hint:null,log:[],cm:C?{text:C.hello}:null};
+    logAdd(W.log,TWO?'White to move. The board has no edges.':'Your move. The board has no edges.');
+    if(BOT&&BOT.hi)logAdd(W.log,`🗨 ${esc(BOT.name)}: “${esc(BOT.hi)}”`);
+  }
+  function gen(cells,c){
+    const out=[];
+    for(const[k,p]of cells){
+      if(col(p)!==c)continue;const[x,y]=k.split(',').map(Number),t=p.toLowerCase();
+      const add=(tx,ty,ex)=>{const o=cells.get(K(tx,ty));out.push(Object.assign({fx:x,fy:y,tx,ty,p,cap:o||null},ex))};
+      if(t==='p'){const d=c==='w'?-1:1,st=c==='w'?6:1,pr=c==='w'?0:7;
+        if(!cells.has(K(x,y+d))){add(x,y+d,{promo:y+d===pr});if(y===st&&!cells.has(K(x,y+2*d)))add(x,y+2*d,{})}
+        for(const dx of[-1,1]){const o=cells.get(K(x+dx,y+d));if(o&&col(o)!==c)add(x+dx,y+d,{promo:y+d===pr})}
+      }else if(t==='n'||t==='k'){
+        for(const[dx,dy]of t==='n'?KN:KG){const o=cells.get(K(x+dx,y+dy));if(!o||col(o)!==c)add(x+dx,y+dy,{})}
+      }else{
+        for(const[dx,dy]of t==='r'?RD:t==='b'?BD:RD.concat(BD)){
+          for(let i=1;i<=RANGE;i++){const o=cells.get(K(x+dx*i,y+dy*i));if(o){if(col(o)!==c)add(x+dx*i,y+dy*i,{});break}add(x+dx*i,y+dy*i,{})}}
+      }
+    }
+    return out;
+  }
+  function attackedBy(cells,x,y,by){
+    const g=(a,b)=>cells.get(K(a,b));
+    for(const[dx,dy]of KN){const o=g(x+dx,y+dy);if(o&&col(o)===by&&o.toLowerCase()==='n')return true}
+    for(const[dx,dy]of KG){const o=g(x+dx,y+dy);if(o&&col(o)===by&&o.toLowerCase()==='k')return true}
+    const pr=by==='w'?'P':'p',py=by==='w'?1:-1;
+    for(const dx of[-1,1])if(g(x+dx,y+py)===pr)return true;
+    for(const[dx,dy]of RD.concat(BD)){const orth=dx===0||dy===0;
+      for(let i=1;i<=RANGE;i++){const o=g(x+dx*i,y+dy*i);if(o){if(col(o)===by){const t=o.toLowerCase();if(t==='q'||(orth&&t==='r')||(!orth&&t==='b'))return true}break}}}
+    return false;
+  }
+  function kingPos(cells,c){const kk=c==='w'?'K':'k';for(const[k,p]of cells)if(p===kk)return k.split(',').map(Number);return null}
+  const inChk=(cells,c)=>{const kp=kingPos(cells,c);return !!kp&&attackedBy(cells,kp[0],kp[1],opp(c))};
+  function legalMoves(cells,c){
+    const out=[];
+    for(const m of gen(cells,c)){
+      const k0=K(m.fx,m.fy),k1=K(m.tx,m.ty),prev=cells.get(k1);
+      cells.delete(k0);cells.set(k1,m.promo?(c==='w'?'Q':'q'):m.p);
+      const kp=m.p.toLowerCase()==='k'?[m.tx,m.ty]:kingPos(cells,c);
+      const ok=!kp||!attackedBy(cells,kp[0],kp[1],opp(c));
+      cells.delete(k1);if(prev!==undefined)cells.set(k1,prev);cells.set(k0,m.p);
+      if(ok)out.push(m);
+    }
+    return out;
+  }
+  /* what is the most the other side wins back after this move? (used by strong bots and by the coach) */
+  function replyLoss(cells,m,c){
+    const c2=new Map(cells);c2.delete(K(m.fx,m.fy));c2.set(K(m.tx,m.ty),m.promo?(c==='w'?'Q':'q'):m.p);
+    let worst=0;
+    for(const r of legalMoves(c2,opp(c))){
+      if(!r.cap)continue;
+      let gain=VAL[r.cap.toLowerCase()]||0;
+      const k0=K(r.fx,r.fy),k1=K(r.tx,r.ty),prev=c2.get(k1);
+      c2.delete(k0);c2.set(k1,r.p);
+      const def=attackedBy(c2,r.tx,r.ty,c);
+      c2.set(k1,prev);c2.set(k0,r.p);
+      if(def)gain-=VAL[r.p.toLowerCase()]||0;
+      if(gain>worst)worst=gain;
+    }
+    return worst;
+  }
+  /* every legal move for side c with a score, best first. amp = randomness, look = also look at the reply */
+  function rank(cells,c,amp,look){
+    const o=opp(c),ms=legalMoves(cells,c),ek=kingPos(cells,o),out=[];
+    const dk=(x,y)=>ek?Math.max(Math.abs(x-ek[0]),Math.abs(y-ek[1])):0;
+    for(const m of ms){
+      const t=m.p.toLowerCase(),pv=t==='k'?150:VAL[t];let s=0;
+      if(m.cap)s+=VAL[m.cap.toLowerCase()]||0;
+      if(m.promo)s+=800;
+      const k0=K(m.fx,m.fy),k1=K(m.tx,m.ty),prev=cells.get(k1);
+      cells.delete(k0);cells.set(k1,m.promo?(c==='w'?'Q':'q'):m.p);
+      const unsafe=attackedBy(cells,m.tx,m.ty,o);
+      const gives=!!ek&&attackedBy(cells,ek[0],ek[1],c);
+      let mate=false;if(gives)mate=legalMoves(cells,o).length===0;
+      cells.delete(k1);if(prev!==undefined)cells.set(k1,prev);cells.set(k0,m.p);
+      if(mate){out.push({m,s:1e5});continue}
+      if(unsafe)s-=pv*.85;
+      if(gives)s+=35;
+      if(attackedBy(cells,m.fx,m.fy,o)&&!unsafe)s+=pv*.45;
+      if(t==='p')s+=4;else if(t!=='k')s+=(dk(m.fx,m.fy)-dk(m.tx,m.ty))*2.5;
+      else if(unsafe)s-=3000;
+      s+=Math.random()*amp;
+      out.push({m,s});
+    }
+    out.sort((a,b)=>b.s-a.s);
+    if(look){for(const e of out.slice(0,6))if(e.s<1e5)e.s-=replyLoss(cells,e.m,c)*.9;out.sort((a,b)=>b.s-a.s)}
+    return out;
+  }
+  const dsc=m=>`${PNAME[m.p.toLowerCase()].toLowerCase()} at (${m.fx}, ${8-m.fy}) to (${m.tx}, ${8-m.ty})`;
+  function coachRate(m,c){
+    const r=rank(W.cells,c,0,true),best=r[0];
+    const pl=r.find(e=>e.m.fx===m.fx&&e.m.fy===m.fy&&e.m.tx===m.tx&&e.m.ty===m.ty&&!!e.m.promo===!!m.promo);
+    if(!best||!pl)return;
+    const cls=pl===best?'Best':rate(Math.max(.1,best.s-pl.s),[20,70,150,300]);
+    let ex='';
+    if(cls==='Best'||cls==='Excellent'){if(m.cap)ex=`It wins a ${PNAME[m.cap.toLowerCase()].toLowerCase()}.`}
+    else ex=`Better was the ${dsc(best.m)}.`;
+    W.cm={cls,text:(TWO?nameOf(c)+': ':'')+coachLine(C,cls,ex)};
+  }
+  function hintNow(){
+    if(!C||!W||W.over||!isHuman(W.turn))return;
+    const r=rank(W.cells,W.turn,0,true);if(!r.length)return;
+    const m=r[0].m;W.hint=m;if(!vis(m.fx,m.fy))center(m.fx,m.fy);
+    W.cm={text:(TWO?nameOf(W.turn)+': ':'')+(C.only?rpick(C.only):`Try your ${dsc(m)}.`)};
+    draw();
+  }
+  function apply(m,c){
+    const cells=W.cells;
+    if(C&&isHuman(c))coachRate(m,c);
+    cells.delete(K(m.fx,m.fy));cells.set(K(m.tx,m.ty),m.promo?(c==='w'?'Q':'q'):m.p);
+    W.last=[K(m.fx,m.fy),K(m.tx,m.ty)];W.hint=null;
+    const rk=y=>8-y,nm=PNAME[m.p.toLowerCase()];
+    logAdd(W.log,`${nameOf(c)}: ${nm} (${m.fx}, ${rk(m.fy)}) ${m.cap?'takes '+PNAME[m.cap.toLowerCase()].toLowerCase()+' at':'to'} (${m.tx}, ${rk(m.ty)})${m.promo?' = Queen':''}`);
+    if(BOT&&m.cap){const t=c==='b'?(Math.random()<.5?quip(BOT,'cap'):null):(Math.random()<.4?quip(BOT,'taken'):null);if(t)logAdd(W.log,t)}
+    W.sel=null;W.moves=[];W.turn=opp(c);
+    const ls=legalMoves(cells,W.turn);
+    if(!ls.length)W.over=inChk(cells,W.turn)?{win:c,why:'Checkmate'}:{win:null,why:'Stalemate'};
+    if(W.over&&BOT&&window.KF_rateText){const rt=KF_rateText({oppElo:BOT.elo,score:W.over.win==null?.5:W.over.win==='w'?1:0,w:.5,unrated:C?'Unrated: games with a coach do not change your Elo.':''});if(rt)logAdd(W.log,'📈 '+esc(rt))}
+    if(W.over&&BOT){const t=W.over.win==='b'?BOT.win:W.over.win==='w'?BOT.lose:null;if(t)logAdd(W.log,`🗨 ${esc(BOT.name)}: “${esc(t)}”`)}
+    draw();
+    if(!W.over&&!isHuman(W.turn))timer=setTimeout(aiMove,450);
+  }
+  function aiMove(){
+    if(!W||W.over||isHuman(W.turn))return;
+    const c=W.turn,cells=W.cells;
+    if(BOT.style==='rooksac'){const r0=rank(cells,c,0,false),rk=r0.filter(e=>e.m.p.toLowerCase()==='r');
+      if(rk.length)return apply(rk[rk.length-1-(Math.random()*Math.min(2,rk.length)|0)].m,c);
+      const ms=legalMoves(cells,c);if(!ms.length)return;return apply(ms[rnd(ms.length)],c)}
+    if(Math.random()<(BOT.blunder||0)){const ms=legalMoves(cells,c);if(!ms.length)return;return apply(ms[rnd(ms.length)],c)}
+    const r=rank(cells,c,4+(BOT.noise||0)*.35,(BOT.depth||1)>=3);
+    if(!r.length)return;
+    apply(r[0].m,c);
+  }
+  function center(x,y){W.ox=x-(VN>>1);W.oy=y-(VN>>1)}
+  function vis(x,y){return x>=W.ox&&x<W.ox+VN&&y>=W.oy&&y<W.oy+VN}
+  function draw(){
+    const cells=W.cells;let h='';
+    const kp=W.turn&&!W.over?kingPos(cells,W.turn):null,chk=kp&&inChk(cells,W.turn)?K(kp[0],kp[1]):'';
+    const tg=new Map(W.moves.map(m=>[K(m.tx,m.ty),m]));
+    const hf=W.hint?K(W.hint.fx,W.hint.fy):null,ht=W.hint?K(W.hint.tx,W.hint.ty):null;
+    for(let j=0;j<VN;j++)for(let i=0;i<VN;i++){
+      const x=W.ox+i,y=W.oy+j,k=K(x,y),p=cells.get(k);
+      let cls='sq'+(((x+y)%2+2)%2?' d':'');
+      if(W.last&&(W.last[0]===k||W.last[1]===k))cls+=' hl';
+      if(k===hf||k===ht)cls+=' hint';
+      if(W.sel===k)cls+=' sel';if(chk===k)cls+=' chk';
+      let inner=p?pieceSVG(p.toLowerCase(),col(p)):'';
+      if(tg.has(k))inner+=p?'<span class="ring"></span>':'<span class="dot"></span>';
+      h+=`<div class="${cls}" data-x="${x}" data-y="${y}">${inner}</div>`;
+    }
+    B.innerHTML=h;side();
+  }
+  const nm2=(p)=>PNAME[p.toLowerCase()];
+  function side(){
+    const cells=W.cells,mine=[],foes=[],me=myside();let off=false;
+    for(const[k,p]of cells){const[x,y]=k.split(',').map(Number);const e={k,x,y,p,off:!vis(x,y)};if(e.off)off=true;(col(p)===me?mine:foes).push(e)}
+    const order='kqrbnp',sorter=(a,b)=>(b.off-a.off)||order.indexOf(a.p.toLowerCase())-order.indexOf(b.p.toLowerCase());
+    mine.sort(sorter);foes.sort(sorter);
+    const row=(e,cls)=>`<button class="owRow ${cls}" data-k="${e.k}">${pieceSVG(e.p.toLowerCase(),col(e.p))}<span>${nm2(e.p)} (${e.x}, ${8-e.y})</span>${e.off?'<em>off-screen</em>':''}</button>`;
+    let h=`<h3>🌍 Open World <span class="note">${TWO?'· Local 2 Player':'vs '+esc(BOT.name)}</span></h3>`;
+    if(W.over){const w=W.over.win;
+      h+=`<div class="banner">${w==null?'Draw':TWO?(w==='w'?'White':'Black')+' won! 🎉':w==='w'?'You won! 🎉':'You lost'}<br><small style="font-weight:500;color:var(--muted)">${W.over.why}</small></div>`}
+    else h+=`<div class="stat">${TWO?nameOf(W.turn)+' to move':W.turn==='w'?'Your move':esc(BOT.name)+' is thinking...'}${inChk(cells,W.turn)?' · CHECK':''}</div>`;
+    if(C)h+=coachBox(C,W.cm||{text:C.hello},!W.over&&isHuman(W.turn));
+    const offMoves=W.moves.filter(m=>!vis(m.tx,m.ty)).length;
+    if(offMoves)h+=`<p class="note">⚠ ${offMoves} of this piece's moves are off-screen. Pan the camera to reach them.</p>`;
+    h+=`<div class="owPad"><span></span><button class="btn" data-pan="0,-1">▲</button><span></span><button class="btn" data-pan="-1,0">◀</button><button class="btn" data-home="1" title="Jump to ${TWO?'the king of the player to move':'your king'}">⌂</button><button class="btn" data-pan="1,0">▶</button><span></span><button class="btn" data-pan="0,1">▼</button><span></span></div>`;
+    if(off){h+=`<p class="note">Some pieces are off-screen. Click one to move the camera to it.</p><div class="owList"><div class="note">${TWO?nameOf(me)+"'s pieces":'Your pieces'}</div>${mine.map(e=>row(e,'mine')).join('')}<div class="note">${TWO?nameOf(opp(me))+"'s pieces":'Enemy pieces'}</div>${foes.map(e=>row(e,'foe')).join('')}</div>`}
+    else h+=`<div class="log">${logHtml(W.log)}</div>`;
+    h+=`<div class="row"><button class="btn go" id="owRe">New game</button><button class="btn" id="owSet">⚙ Setup</button></div>`;
+    SD.innerHTML=h;
+  }
+  function pan(dx,dy){W.ox+=dx;W.oy+=dy;draw()}
+  const keyH=e=>{
+    if(!ov.classList.contains('show')||!W)return;
+    const m={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]}[e.key];
+    if(m){e.preventDefault();pan(m[0],m[1])}};
+  addEventListener('keydown',keyH);
+  cleanup=()=>{clearTimeout(timer);removeEventListener('keydown',keyH)};
+  /* click vs drag-to-pan */
+  B.addEventListener('pointerdown',e=>{drag={sx:e.clientX,sy:e.clientY,ox:W.ox,oy:W.oy,moved:false};B.setPointerCapture(e.pointerId)});
+  B.addEventListener('pointermove',e=>{if(!drag)return;const cs=B.clientWidth/VN,dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
+    if(!drag.moved&&Math.hypot(dx,dy)>cs*.3)drag.moved=true;
+    if(drag.moved){const nx=drag.ox-Math.round(dx/cs),ny=drag.oy-Math.round(dy/cs);if(nx!==W.ox||ny!==W.oy){W.ox=nx;W.oy=ny;draw()}}});
+  B.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d||d.moved)return;
+    const el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest('.sq');if(c)clickCell(+c.dataset.x,+c.dataset.y)});
+  function clickCell(x,y){
+    if(W.over||!isHuman(W.turn))return;const k=K(x,y),p=W.cells.get(k);
+    const mv=W.sel&&W.moves.find(m=>m.tx===x&&m.ty===y);
+    if(mv){apply(mv,W.turn);return}
+    if(p&&col(p)===W.turn)select(k);else{W.sel=null;W.moves=[];draw()}
+  }
+  function select(k){const[x,y]=k.split(',').map(Number);W.sel=k;W.moves=legalMoves(W.cells,W.turn).filter(m=>m.fx===x&&m.fy===y);draw()}
+  SD.onclick=e=>{
+    const t=e.target.closest('button');if(!t)return;
+    if(t.id==='cHint'){hintNow();return}
+    if(t.id==='owSet'){back();return}
+    if(t.dataset.pan){const[a,b]=t.dataset.pan.split(',').map(Number);pan(a*3,b*3);return}
+    if(t.dataset.home){const kp=kingPos(W.cells,myside());if(kp){center(kp[0],kp[1]);draw()}return}
+    if(t.dataset.k){const[x,y]=t.dataset.k.split(',').map(Number);center(x,y);
+      if(isHuman(W.turn)&&!W.over&&col(W.cells.get(t.dataset.k))===W.turn)select(t.dataset.k);else draw();return}
+    if(t.id==='owRe'){clearTimeout(timer);fresh();draw()}
+  };
+  fresh();draw();
+}
+
+/* =================================================================== MODE: 4-SIDED CHESS */
+function modeFour(root,cfg,back){
+  const N=14,COL=['#d9382c','#2f6fed','#e8c21a','#2ea043'],CN=['Red','Blue','Yellow','Green'];
+  const TWO=!!cfg.two,C=cfg.coach?coachOf(bot_(cfg.coach)):null;
+  /* seats go clockwise: Red, Blue, Yellow, Green. 1 player: Red is you. 2 players: Red and Yellow are the two of you, Blue and Green are bots */
+  const seats=[{h:true},{h:false,bot:bot_(cfg.bots[0])},TWO?{h:true}:{h:false,bot:bot_(cfg.bots[1])},{h:false,bot:bot_(cfg.bots[2])}];
+  const SN=o=>seats[o].h?(TWO?(o===0?'Player 1':'Player 2'):'You'):seats[o].bot.name;
+  const NAME=o=>SN(o)+' ('+CN[o]+')';
+  const FW=[[0,-1],[1,0],[0,1],[-1,0]],V4={p:100,n:320,b:330,r:500,q:900,k:150};
+  let g,alive,turn,over,sel,mv,last,log,timer=0,busy=false,caps,hint,cm,flip=false;
+  root.innerHTML='<div class="mdBoard" id="fB"></div><aside class="mdSide" id="fS"></aside>';
+  const B=q('#fB'),SD=q('#fS');
+  B.style.gridTemplateColumns=`repeat(${N},1fr)`;B.style.gridTemplateRows=`repeat(${N},1fr)`;
+  cleanup=()=>clearTimeout(timer);
+  const ok=(x,y)=>x>=0&&y>=0&&x<N&&y<N&&!((x<3||x>10)&&(y<3||y>10));
+  const edge=(o,x,y)=>o===0?13-y:o===1?x:o===2?y:13-x;
+  const sqn=i=>'abcdefghijklmn'[i%N]+(14-(i/N|0));
+  function fresh(){
+    clearTimeout(timer);
+    g=new Array(N*N).fill(null);const bk='rnbqkbnr';
+    for(let o=0;o<4;o++)for(let i=0;i<8;i++)for(const[t,by]of[[bk[i],13],['p',12]]){
+      let x=3+i,y=by;for(let k=0;k<o;k++){const nx=13-y;y=x;x=nx}
+      g[y*N+x]={t,o};
+    }
+    alive=[true,true,true,true];turn=0;over=null;sel=-1;mv=[];last=null;caps=[0,0,0,0];busy=false;hint=null;
+    log=[(TWO?'Player 1 (Red) to move. ':'Your move, Red. ')+'Capture kings to eliminate players.'];
+    for(let o=1;o<4;o++)if(!seats[o].h&&seats[o].bot.hi)logAdd(log,`🗨 ${esc(seats[o].bot.name)}: “${esc(seats[o].bot.hi)}”`);
+    cm=C?{text:C.hello}:null;
+  }
+  function moves(o,att){
+    const out=[];
+    for(let i=0;i<g.length;i++){
+      const p=g[i];if(!p||p.o!==o)continue;const x=i%N,y=i/N|0,t=p.t;
+      const add=(tx,ty)=>out.push({from:i,to:ty*N+tx,cap:g[ty*N+tx]});
+      if(t==='p'){const[dx,dy]=FW[o];
+        if(!att){let tx=x+dx,ty=y+dy;
+          if(ok(tx,ty)&&!g[ty*N+tx]){add(tx,ty);const t2x=x+2*dx,t2y=y+2*dy;if(edge(o,x,y)===1&&ok(t2x,t2y)&&!g[t2y*N+t2x])add(t2x,t2y)}}
+        for(const s of[-1,1]){const cx=x+dx+(dx===0?s:0),cy=y+dy+(dy===0?s:0);
+          if(!ok(cx,cy))continue;const c=g[cy*N+cx];if(att||(c&&c.o!==o))add(cx,cy)}
+      }else if(t==='n'||t==='k'){
+        for(const[dx,dy]of t==='n'?KN:KG){const tx=x+dx,ty=y+dy;if(!ok(tx,ty))continue;const c=g[ty*N+tx];if(att||!c||c.o!==o)add(tx,ty)}
+      }else{
+        for(const[dx,dy]of t==='r'?RD:t==='b'?BD:RD.concat(BD)){let tx=x+dx,ty=y+dy;
+          while(ok(tx,ty)){const c=g[ty*N+tx];if(c){if(att||c.o!==o)add(tx,ty);break}add(tx,ty);tx+=dx;ty+=dy}}
+      }
+    }
+    return out;
+  }
+  function eliminate(o){
+    alive[o]=false;for(let i=0;i<g.length;i++)if(g[i]&&g[i].o===o)g[i]=null;
+    logAdd(log,`💀 ${SN(o)} ${(seats[o].h&&!TWO)?'were':'was'} eliminated!`);
+  }
+  /* every legal move for seat o with a score, best first. amp = randomness, safety = how much it fears being captured */
+  function scoreAll(o,amp,safety){
+    const ms=moves(o,false);if(!ms.length)return[];
+    const danger=new Map(),kingAtt=new Set();let ksq=-1;
+    for(let i=0;i<g.length;i++)if(g[i]&&g[i].o===o&&g[i].t==='k')ksq=i;
+    for(let o2=0;o2<4;o2++){if(o2===o||!alive[o2])continue;
+      for(const m of moves(o2,true)){const v=V4[g[m.from].t];const d=danger.get(m.to);if(d===undefined||v<d)danger.set(m.to,v);if(m.to===ksq)kingAtt.add(m.from)}}
+    const out=[];
+    for(const m of ms){
+      const p=g[m.from],pv=p.t==='k'?4000:V4[p.t],x=m.to%N,y=m.to/N|0;let s=0;
+      if(m.cap)s+=m.cap.t==='k'?9000:V4[m.cap.t]+(seats[m.cap.o].h?15:0);
+      const dg=danger.get(m.to);
+      if(dg!==undefined)s-=(m.cap&&m.cap.t==='k')?0:pv*safety;
+      if(danger.has(m.from)&&dg===undefined)s+=p.t==='k'?3000:pv*.5;
+      if(kingAtt.has(m.to)&&p.t!=='k')s+=2500;
+      if(p.t==='p')s+=5;else if(p.t!=='k'&&edge(o,m.from%N,m.from/N|0)<=1)s+=14;
+      s-=(Math.abs(x-6.5)+Math.abs(y-6.5))*.8;
+      s+=Math.random()*amp;
+      out.push({m,s});
+    }
+    out.sort((a,b)=>b.s-a.s);return out;
+  }
+  const dsc=m=>`${PNAME[g[m.from].t].toLowerCase()} ${sqn(m.from)} to ${sqn(m.to)}`;
+  function coachRate(m){
+    const r=scoreAll(turn,0,.85),best=r[0],pl=r.find(e=>e.m.from===m.from&&e.m.to===m.to);
+    if(!best||!pl)return null;
+    const cls=pl===best?'Best':rate(Math.max(.1,best.s-pl.s),[30,90,200,450]);
+    let ex='';
+    if(cls==='Best'||cls==='Excellent'){if(m.cap)ex=m.cap.t==='k'?'You captured a king!':`It wins a ${PN[m.cap.t]}.`}
+    else ex=`Better was the ${dsc(best.m)}.`;
+    return{cls,text:(TWO?SN(turn)+': ':'')+coachLine(C,cls,ex)};
+  }
+  function hintNow(){
+    if(!C||over||busy||!seats[turn].h)return;
+    const r=scoreAll(turn,0,.85);if(!r.length)return;
+    const m=r[0].m;hint=m;
+    cm={text:(TWO?SN(turn)+': ':'')+(C.only?rpick(C.only):`Try your ${dsc(m)}.`)};
+    draw();
+  }
+  function apply(m){
+    const o=turn,p=g[m.from],cap=m.cap;
+    const fb=(C&&seats[o].h)?coachRate(m):null;
+    g[m.from]=null;g[m.to]=p;
+    const tx=m.to%N,ty=m.to/N|0;
+    if(p.t==='p'&&edge(o,tx,ty)>=7){p.t='q'}
+    last=[m.from,m.to];hint=null;if(cap)caps[o]++;
+    logAdd(log,`${SN(o)}: ${GL.w[p.t]} → ${sqn(m.to)}${cap?' takes '+PNAME[cap.t].toLowerCase()+' of '+((cap.o===0&&!TWO)?'you':SN(cap.o)):''}`);
+    if(cap){let t=null;
+      if(!seats[cap.o].h&&Math.random()<.35)t=quip(seats[cap.o].bot,'taken');
+      else if(!seats[o].h&&Math.random()<.35)t=quip(seats[o].bot,'cap');
+      if(t)logAdd(log,t)}
+    if(cap&&cap.t==='k')eliminate(cap.o);
+    sel=-1;mv=[];
+    const left=alive.map((a,i)=>a?i:-1).filter(i=>i>=0);
+    if(!alive.some((a,i)=>a&&seats[i].h))over={win:left.length===1?left[0]:-1,why:TWO?'Both players were eliminated':'Your king was captured'};
+    else if(left.length===1)over={win:left[0],why:`${SN(left[0])} ${(seats[left[0]].h&&!TWO)?'are':'is'} the last king standing`};
+    if(!over){ // next player who can move
+      let n=turn,tries=0;do{n=(n+1)%4;tries++}while((!alive[n]||!moves(n,false).length)&&tries<5);
+      turn=n;if(tries>=5){over={win:-1,why:'Nobody can move'}}}
+    if(over&&over.win>0&&!seats[over.win].h){const t=quip(seats[over.win].bot,'win');if(t)logAdd(log,t)}
+    if(fb)cm=fb;else if(C&&seats[o].h&&over)cm=cm;
+    draw();
+    if(!over&&!seats[turn].h){busy=true;timer=setTimeout(botTurn,380)}
+  }
+  function botTurn(){
+    busy=false;if(over||seats[turn].h)return;
+    const o=turn,bot=seats[o].bot,ms=moves(o,false);if(!ms.length)return;
+    if(bot.style==='rooksac'){const rs=scoreAll(o,0,1).filter(e=>g[e.m.from].t==='r');
+      if(rs.length){apply(rs[rs.length-1-(Math.random()*Math.min(2,rs.length)|0)].m);return}
+      apply(ms[rnd(ms.length)]);return}
+    if(Math.random()<(bot.blunder||0)*.7){apply(ms[rnd(ms.length)]);return}
+    const d=bot.depth||2,r=scoreAll(o,8+(bot.noise||0)*.25,d>=3?1:d===2?.85:.6);
+    if(!r.length)return;
+    apply(r[0].m);
+  }
+  function draw(){
+    let h='';const tg=new Map(mv.map(m=>[m.to,m]));
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+      if(!ok(x,y)){h+='<div class="void"></div>';continue}
+      const i=y*N+x,p=g[i];let cls='sq'+((x+y)%2?' d':'');
+      if(last&&(last[0]===i||last[1]===i))cls+=' hl';if(i===sel)cls+=' sel';
+      if(hint&&(hint.from===i||hint.to===i))cls+=' hint';
+      let inner='';
+      if(p)inner+=`<i class="halo" style="background:${COL[p.o]}"></i>`+pieceSVG(p.t,p.o===2?'b':'w');
+      if(tg.has(i))inner+=p?'<span class="ring"></span>':'<span class="dot"></span>';
+      h+=`<div class="${cls}" data-i="${i}">${inner}</div>`;
+    }
+    B.classList.toggle('rot',flip);
+    B.innerHTML=h;side();
+  }
+  function side(){
+    const cnt=[0,0,0,0];for(const p of g)if(p)cnt[p.o]++;
+    let h=`<h3>✚ 4-Sided Chess <span class="note">${TWO?'· Local 2 Player':''}</span></h3>`;
+    if(over)h+=`<div class="banner">${over.win<0?'Game over':seats[over.win].h?(TWO?SN(over.win)+' won! 🎉':'You won! 🎉'):esc(SN(over.win))+' won'}<br><small style="font-weight:500;color:var(--muted)">${esc(over.why)}</small></div>`;
+    else h+=`<div class="stat">${seats[turn].h?(TWO?esc(NAME(turn))+', your move':'Your move'):esc(NAME(turn))+' is moving...'}</div>`;
+    if(C)h+=coachBox(C,cm||{text:C.hello},!over&&!busy&&seats[turn].h);
+    for(let o=0;o<4;o++)h+=`<div class="pRow${alive[o]?'':' out'}${turn===o&&!over?' turn':''}"><i style="background:${COL[o]}"></i>${seats[o].h?'':avatar(seats[o].bot)}${esc(NAME(o))}<span>${alive[o]?cnt[o]+' pieces · '+caps[o]+' caps':'eliminated'}</span></div>`;
+    h+=`<div class="log">${logHtml(log)}</div><div class="row"><button class="btn go" id="fRe">New game</button><button class="btn" id="fSet">⚙ Setup</button><button class="btn" id="fFlip">⇅ Flip</button></div>`;
+    SD.innerHTML=h;
+  }
+  B.onclick=e=>{
+    const c=e.target.closest('.sq');if(!c||over||busy||!seats[turn].h)return;const i=+c.dataset.i;
+    const m=sel>=0&&mv.find(x=>x.to===i);if(m){apply(m);return}
+    const p=g[i];if(p&&p.o===turn){sel=i;mv=moves(turn,false).filter(x=>x.from===i)}else{sel=-1;mv=[]}
+    draw();
+  };
+  SD.onclick=e=>{
+    const t=e.target.closest('button');if(!t)return;
+    if(t.id==='cHint'){hintNow();return}
+    if(t.id==='fRe'){fresh();draw();return}
+    if(t.id==='fSet'){back();return}
+    if(t.id==='fFlip'){flip=!flip;draw()}
+  };
+  fresh();draw();
+}
+
+/* =================================================================== MODE: CHATGPT */
+const GPTBOT={name:'ChatGPT',av:'🤖',bg:'#10a37f'};
+const GPT_LEVELS={
+  mild:{n:'Mild',e:'😇',illegal:.14,transform:.08,spawn:.06,undo:.05,escape:.3,d:'It mostly plays chess. Mostly.'},
+  chaotic:{n:'Chaotic',e:'😵',illegal:.26,transform:.14,spawn:.12,undo:.08,escape:.6,d:'Illegal moves, surprise upgrades and extra pieces. Normal ChatGPT.'},
+  unhinged:{n:'Unhinged',e:'🤯',illegal:.36,transform:.2,spawn:.2,undo:.12,escape:.9,d:'It can even take your king illegally. Good luck.'}
+};
+const GPT_REACT={
+  eyeguy:['I SAW THAT. That piece was NOT there a second ago!','My eye does not lie. That is illegal.'],
+  dort:['That is cheating. I think. I only know rooks.','Wait, is that allowed? Can I do that with a rook?'],
+  hershel:['>_ bro that is not in the rules lol','>_ report. report report report'],
+  sponge:['Hey!! That is not allowed!! I think!! Barnacles!','Wait, can it do that? CAN it do that?!'],
+  whiskers:['HSSS. A cheater. I respect it. Do not tell it.','Mrrow. That was illegal. I am furious, and a little impressed.'],
+  chaze:['Illegal. Yikes.','Hm. That is cheating. Respectable.'],
+  starboy:['That is not how stars work!!','It cheated its way into the light!'],
+  verity:['Oh no :) that is cheating :) but we stay positive :)','That was illegal :) we will smile and take it back :)']
+};
+function modeGPT(root,cfg,back){
+  const LV=GPT_LEVELS[cfg.chaos]||GPT_LEVELS.chaotic,C=cfg.coach?coachOf(bot_(cfg.coach)):null;
+  let S=null,timer=0;
+  root.innerHTML='<div class="mdBoard" id="gpB" style="grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr)"></div><aside class="mdSide" id="gpS"></aside>';
+  const B=q('#gpB'),SD=q('#gpS');
+  cleanup=()=>clearTimeout(timer);
+  const pn=t=>PNAME[t.toLowerCase()].toLowerCase();
+  const GREET=['Certainly! Here is my move:','Great question! I will play:','I would be happy to help! My move is:','Absolutely! Moving on:'];
+  const EX={
+    illegal:['Apologies for the confusion, that is a legal move in my version of chess.','The rules were updated in my last training run.','Knights can do that. I read it somewhere.','You are absolutely right to question it, and I stand by it.'],
+    transform:['Actually, that was always a $N. Easy mistake!','As an AI language model, I can upgrade pieces whenever I like.','I have optimized my pieces for performance. It is a $N now.','You are absolutely right. It is a $N. It has been a $N the whole time.'],
+    spawn:['I noticed my position lacked a $N, so I added one.','Fun fact: the starting position includes extra pieces. You must have missed them.','I have taken the liberty of reinforcing my army.'],
+    undo:['Actually, that piece was protected, so your capture does not count.','Good catch, but I have restored the piece. You are welcome.','I think you will find that piece is still alive.'],
+    escape:['That is not checkmate. Your $N was a hallucination.','I do not see a $N there. Let me double-check. Yes, it is gone.','As a language model, I can confirm that $N never existed.']
+  };
+  const exs=(k,n)=>rpick(EX[k]).replace(/\$N/g,n);
+  const sayGPT=(t)=>logAdd(S.log,`🤖 <b>ChatGPT:</b> ${esc(t)}`);
+  const cheatLog=(t)=>{logAdd(S.log,`🚨 ${esc(t)}`);S.cheats++};
+  function newGame(){
+    clearTimeout(timer);
+    S={state:startState(),sel:-1,moves:[],log:[],over:null,last:null,hint:null,flash:[],busy:false,cheats:0,grave:[],cm:C?{text:C.hello}:null};
+    logAdd(S.log,'Your move. ChatGPT plays Black. Watch the board closely.');
+    sayGPT('Hello! I am an expert chess player. I have never lost a game I did not win.');
+    draw();
+  }
+  /* ---- coach ---- */
+  function coachEval(){
+    const s=S.state,out=[];
+    for(const m of legal(s)){
+      if(m.promo&&m.promo!=='q')continue;
+      const nt=makeMove(s,m);
+      const sc=(nt.board.indexOf('k')<0)?99999:(!legal(nt).length&&inCheck(nt))?99999:-search(nt,1,-1e6,1e6,1);
+      out.push({m,v:sc});
+    }
+    out.sort((a,b)=>b.v-a.v);return out;
+  }
+  function coachRate(m){
+    const r=coachEval(),best=r[0],pl=r.find(e=>e.m.from===m.from&&e.m.to===m.to&&e.m.promo===m.promo);
+    if(!best||!pl)return null;
+    const loss=Math.max(0,clampv(best.v)-clampv(pl.v));
+    const cls=pl===best?'Best':rate(Math.max(.1,loss),[25,80,160,300]);
+    let ex='';
+    if(cls==='Best'||cls==='Excellent'){if(m.cap)ex=`It wins a ${PN[m.cap]}.`}
+    else ex=`Better was ${san(S.state,best.m,r.map(e=>e.m))}.`;
+    return{cls,text:coachLine(C,cls,ex)};
+  }
+  function hintNow(){
+    if(!C||S.over||S.busy||S.state.turn!=='w')return;
+    const r=coachEval();if(!r.length)return;
+    const m=r[0].m;S.hint={from:m.from,to:m.to};
+    S.cm={text:C.only?rpick(C.only):`Try ${san(S.state,m,r.map(e=>e.m))}. Just watch out, the other side may cheat.`};
+    draw();
+  }
+  /* ---- ChatGPT cheats ---- */
+  const KNm=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+  const RAYS={r:[[1,0],[-1,0],[0,1],[0,-1]],b:[[1,1],[1,-1],[-1,1],[-1,-1]]};
+  function reach(sq,type){ // squares the piece could reach if blockers did not exist
+    const r=sq>>3,f=sq&7,out=[],add=(rr,ff)=>{if(rr>=0&&rr<8&&ff>=0&&ff<8&&(rr*8+ff)!==sq)out.push(rr*8+ff)};
+    if(type==='n')for(const[a,c]of KNm)add(r+a,f+c);
+    else if(type==='k'){for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++)add(r+a,f+c)}
+    else if(type==='p'){add(r-1,f);add(r-2,f);add(r,f-1);add(r,f+1);add(r+3,f)}
+    else{const d=type==='r'?RAYS.r:type==='b'?RAYS.b:RAYS.r.concat(RAYS.b);
+      for(const[a,c]of d)for(let i=1;i<8;i++)add(r+a*i,f+c*i)}
+    return out;
+  }
+  const mutate=(s,b)=>({board:b,turn:'b',castle:s.castle.replace(/[kq]/g,''),ep:-1,half:s.half,full:s.full});
+  function blackSquares(b,noKing){const o=[];for(let i=0;i<64;i++)if(b[i]&&colOf(b[i])==='b'&&(!noKing||b[i]!=='k'))o.push(i);return o}
+  function cheatIllegal(b){
+    const from=rpick(blackSquares(b,true));if(from===undefined)return null;
+    const piece=b[from];let tgt=[];
+    if(Math.random()<.3){for(let i=0;i<64;i++)if(i!==from&&(!b[i]||(colOf(b[i])==='w'&&(b[i]!=='K'||cfg.chaos==='unhinged'))))tgt.push(i)}
+    else{const t=rpick(['n','b','r','q','k','p']);
+      tgt=reach(from,t).filter(i=>!b[i]||(colOf(b[i])==='w'&&(b[i]!=='K'||cfg.chaos==='unhinged'))||(Math.random()<.1&&b[i]!=='k'))}
+    if(!tgt.length)return null;
+    const caps=tgt.filter(i=>b[i]&&colOf(b[i])==='w');
+    const to=(caps.length&&Math.random()<.55)?rpick(caps):rpick(tgt);
+    const taken=b[to];b[to]=piece;b[from]=null;let promo=false;
+    if(piece==='p'&&(to>>3===0||to>>3===7)){b[to]='q';promo=true}
+    return{from,to,piece,taken,promo};
+  }
+  function cheatTransform(b){
+    const sq=rpick(blackSquares(b,true));if(sq===undefined)return null;
+    const old=b[sq];
+    const pool=['q','q','r','r','b','n','n','p'].filter(t=>t!==old&&!(t==='p'&&(sq>>3===0||sq>>3===7)));
+    const nw=rpick(pool);b[sq]=nw;return{sq,old,nw};
+  }
+  function cheatSpawn(b){
+    if(blackSquares(b,false).length>=26)return null;
+    const empty=[];for(let i=0;i<32;i++)if(!b[i])empty.push(i);
+    if(!empty.length)return null;
+    const sq=rpick(empty),nw=rpick(['p','p','n','n','b','r','q']);
+    if(nw==='p'&&(sq>>3===0))return null;
+    b[sq]=nw;return{sq,nw};
+  }
+  function cheatUndo(b){
+    while(S.grave.length){const g=S.grave.pop();
+      if(!b[g.sq]){b[g.sq]=g.p;return g}
+      for(let i=0;i<32;i++)if(!b[i]&&!(g.p==='p'&&(i>>3)===0)){b[i]=g.p;return{p:g.p,sq:i}}}
+    return null;
+  }
+  function checkers(b,kingAt){ // white pieces giving check to the black king
+    const st={board:b,turn:'w',castle:'',ep:-1,half:0,full:1},out=[];
+    for(const m of legal(st))if(m.to===kingAt)out.push(m.from);
+    return out;
+  }
+  function gptEscape(b){ // checkmated? ChatGPT disagrees
+    const kq=b.indexOf('k');if(kq<0)return null;
+    const gone=[];
+    for(let n=0;n<3;n++){
+      const ch=checkers(b,kq);if(!ch.length)break;
+      for(const sq of ch){gone.push({p:b[sq],sq});b[sq]=null}
+    }
+    return gone.length?gone:null;
+  }
+  function gptTurn(){
+    if(S.over)return;
+    let s=S.state;S.flash=[];S.busy=false;
+    if(s.board.indexOf('K')<0){S.over={win:'b',why:'ChatGPT took your king. That is illegal. It does not care.'};finish();return}
+    let b=s.board.slice(),did=false,acted=false;
+    // checkmate or stalemate for ChatGPT?
+    let ls=legal(s);
+    if(!ls.length){
+      if(inCheck(s)&&Math.random()<LV.escape){
+        const g=gptEscape(b);
+        if(g){
+          for(const x of g){cheatLog(`ChatGPT deleted your ${pn(x.p)} on ${sqName(x.sq)} to escape checkmate!`);S.flash.push(x.sq)}
+          sayGPT(exs('escape',pn(g[0].p)));
+          s=mutate(s,b);ls=legal(s);did=true;acted=true;
+          if(C)S.cm={text:C.only?rpick(C.only):rpick(GPT_REACT[C.id]||GPT_REACT.sponge)};
+        }
+      }
+      if(!ls.length){
+        S.over=inCheck(s)?{win:'w',why:'Checkmate. ChatGPT is not happy about it.'}:{win:null,why:'Stalemate'};
+        finish();return;
+      }
+    }
+    // maybe cheat
+    const r=Math.random();let cheated=false;
+    const acts=[['illegal',LV.illegal],['transform',LV.transform],['spawn',LV.spawn],['undo',LV.undo]];
+    let acc=0,pick=null;for(const[k,p]of acts){acc+=p;if(r<acc){pick=k;break}}
+    if(pick){
+      if(pick==='illegal'){const c=cheatIllegal(b);if(c){
+        cheated=true;S.flash.push(c.from,c.to);S.last={from:c.from,to:c.to};
+        sayGPT(rpick(GREET)+' '+pn(c.piece)+' to '+sqName(c.to)+'.');
+        cheatLog(`ILLEGAL MOVE: ${pn(c.piece)} ${sqName(c.from)}→${sqName(c.to)}${c.taken?' takes '+(colOf(c.taken)==='b'?'its OWN '+pn(c.taken):'your '+pn(c.taken)):''}${c.promo?' and promotes (naturally)':''}.`);
+        sayGPT(rpick(EX.illegal));
+        S.state=s=mutate(s,b);
+        if(c.taken==='K'){S.over={win:'b',why:'ChatGPT captured your king with an illegal move.'};finish();return}
+        if(c.taken&&colOf(c.taken)==='w')S.cheatCaps=(S.cheatCaps||0)+1}}
+      else if(pick==='transform'){const c=cheatTransform(b);if(c){cheated=true;S.flash.push(c.sq);
+        cheatLog(`PIECE CHANGED: its ${pn(c.old)} on ${sqName(c.sq)} is now a ${pn(c.nw)}.`);sayGPT(exs('transform',pn(c.nw)));S.state=s=mutate(s,b)}}
+      else if(pick==='spawn'){const c=cheatSpawn(b);if(c){cheated=true;S.flash.push(c.sq);
+        cheatLog(`PIECE SPAWNED: a new ${pn(c.nw)} appeared on ${sqName(c.sq)}.`);sayGPT(exs('spawn',pn(c.nw)));S.state=s=mutate(s,b)}}
+      else{const c=cheatUndo(b);if(c){cheated=true;S.flash.push(c.sq);
+        cheatLog(`PIECE RESURRECTED: its ${pn(c.p)} is back on ${sqName(c.sq)}.`);sayGPT(exs('undo',pn(c.p)));S.state=s=mutate(s,b)}}
+      if(cheated&&C&&!acted)S.cm={text:C.only?rpick(C.only):rpick(GPT_REACT[C.id]||GPT_REACT.sponge)};
+    }
+    // an illegal move is the whole turn; other cheats are followed by a normal move most of the time
+    const wholeTurn=pick==='illegal'&&cheated;
+    if(!wholeTurn){
+      ls=legal(s);
+      if(ls.length){
+        let m;
+        if(Math.random()<.28)m=rpick(ls);
+        else{let bv=-1e9;for(const x of ls){const v=-search(makeMove(s,x),1,-1e6,1e6,1)+Math.random()*140;if(v>bv){bv=v;m=x}}}
+        const sn=san(s,m,ls);
+        if(!cheated)sayGPT(rpick(GREET)+' '+sn+'.');
+        else sayGPT('Also, I will play '+sn+'.');
+        if(m.cap&&colOf(m.cap)==='w'){}
+        const ns=makeMove(s,m);S.last={from:m.from,to:m.to};S.state=s=ns;
+      }else if(!cheated&&!did){S.over=inCheck(s)?{win:'w',why:'Checkmate'}:{win:null,why:'Stalemate'};finish();return}
+    }else{
+      // fix the turn: it is White's move now
+      S.state=s=Object.assign({},s,{turn:'w',full:s.full+1});
+    }
+    if(s.turn==='b')S.state=s=Object.assign({},s,{turn:'w'});
+    // game end for white?
+    if(s.board.indexOf('K')<0){S.over={win:'b',why:'ChatGPT took your king.'};finish();return}
+    const wl=legal(s);
+    if(!wl.length)S.over=inCheck(s)?{win:'b',why:'Checkmate (a real one, somehow)'}:{win:null,why:'Stalemate'};
+    else if(s.half>=100)S.over={win:null,why:'50-move draw'};
+    if(S.over)finish();else draw();
+  }
+  function finish(){
+    if(window.KF_rateText){const rt=KF_rateText({oppElo:{mild:600,chaotic:450,unhinged:300}[cfg.chaos]||450,score:S.over.win==null?.5:S.over.win==='w'?1:0,w:.5,unrated:C?'Unrated: games with a coach do not change your Elo.':''});if(rt)logAdd(S.log,'📈 '+esc(rt))}
+    if(S.over.win==='w')sayGPT('You are absolutely right, I made an error. Let me try again. (Please do not report this.)');
+    else if(S.over.win==='b')sayGPT('As expected. I win. Good game!');
+    draw();
+  }
+  function doMove(m){
+    const s=S.state,fb=C?coachRate(m):null;
+    const sn=san(s,m,legal(s));
+    const ns=makeMove(s,m);
+    logAdd(S.log,`You: ${esc(sn)}`);
+    if(m.cap&&colOf(m.cap)==='b'){} 
+    // remember captured black pieces for ChatGPT's "resurrection"
+    const cp=s.board[m.to];if(cp&&colOf(cp)==='b'&&cp!=='k')S.grave.push({p:cp,sq:m.to});
+    S.state=ns;S.last={from:m.from,to:m.to};S.sel=-1;S.moves=[];S.hint=null;S.flash=[];
+    if(fb)S.cm=fb;
+    if(ns.board.indexOf('k')<0){S.over={win:'w',why:'You captured the king!'};finish();return}
+    if(ns.board.indexOf('K')<0){S.over={win:'b',why:'Your king is gone'};finish();return}
+    const ls=legal(ns);
+    if(!ls.length&&!inCheck(ns)){S.over={win:null,why:'Stalemate'};finish();return}
+    S.busy=true;draw();
+    timer=setTimeout(gptTurn,800);
+  }
+  function draw(){
+    const s=S.state,b=s.board;let h='';
+    const chk=!S.over?(inCheck(s)?kingSq(b,s.turn):-1):-1;
+    const tg=new Set(S.moves.map(m=>m.to));
+    for(let i=0;i<64;i++){
+      const r=i>>3,f=i&7;let cls='sq'+((r+f)%2?' d':'');
+      if(S.last&&(S.last.from===i||S.last.to===i))cls+=' hl';
+      if(S.hint&&(S.hint.from===i||S.hint.to===i))cls+=' hint';
+      if(S.flash.includes(i))cls+=' cheat';
+      if(i===S.sel)cls+=' sel';if(i===chk)cls+=' chk';
+      const p=b[i];let inner='';
+      if(p)inner+=pieceSVG(p.toLowerCase(),colOf(p));
+      if(tg.has(i))inner+=p?'<span class="ring"></span>':'<span class="dot"></span>';
+      if(f===0)inner+=`<span class="co">${8-r}</span>`;
+      h+=`<div class="${cls}" data-i="${i}">${inner}</div>`;
+    }
+    B.innerHTML=h;side();
+  }
+  function side(){
+    let h=`<h3>🤖 ChatGPT Chess <span class="note">· ${LV.e} ${LV.n}</span></h3>`;
+    if(S.over){const w=S.over.win;
+      h+=`<div class="banner">${w==null?'Draw':w==='w'?'You won! 🎉':'ChatGPT won (somehow)'}<br><small style="font-weight:500;color:var(--muted)">${esc(S.over.why)}</small></div>`}
+    else h+=`<div class="stat">${S.state.turn==='w'&&!S.busy?'Your move':'ChatGPT is typing...'}${inCheck(S.state)?' · CHECK':''}</div>`;
+    h+=`<p class="note">🚨 Cheats so far: <b>${S.cheats}</b></p>`;
+    if(C)h+=coachBox(C,S.cm||{text:C.hello},!S.over&&!S.busy&&S.state.turn==='w');
+    h+=`<div class="log">${logHtml(S.log)}</div><div class="row"><button class="btn go" id="gpRe">Rematch</button><button class="btn" id="gpSet">⚙ Setup</button></div>`;
+    SD.innerHTML=h;
+  }
+  B.onclick=e=>{
+    const c=e.target.closest('.sq');if(!c||S.over||S.busy||S.state.turn!=='w')return;
+    const i=+c.dataset.i,b=S.state.board;
+    const mv=S.sel>=0&&S.moves.find(m=>m.to===i);
+    if(mv){doMove(mv);return}
+    const p=b[i];
+    if(p&&colOf(p)==='w'){S.sel=i;S.moves=legal(S.state).filter(m=>m.from===i&&(!m.promo||m.promo==='q'))}else{S.sel=-1;S.moves=[]}
+    draw();
+  };
+  SD.onclick=e=>{
+    const t=e.target.closest('button');if(!t)return;
+    if(t.id==='cHint'){hintNow();return}
+    if(t.id==='gpRe'){newGame();return}
+    if(t.id==='gpSet'){back();return}
+  };
+  newGame();
+}
+
+/* =================================================================== MODE: TEAMWORK (boss) */
+function modeBoss(root,cfg,back){
+  const TWO=!!cfg.two,AB=TWO?null:bot_(cfg.opp),CO=cfg.coach?coachOf(bot_(cfg.coach)):null;
+  const NM={me:TWO?'Player 1':'You',ally:TWO?'Player 2':AB.name};
+  const POSS={me:TWO?"Player 1's":'your',ally:TWO?"Player 2's":AB.name+"'s"};
+  /* every coach is terrified of the boss, each in their own voice */
+  const SCARED={
+    eyeguy:{
+      hello:['I watch everything. But I do not want to watch THAT. It is watching back.','My eye is wide open and I cannot close it. Why can I not close it.'],
+      good:['I saw that. Good. I am seeing everything. I wish I was not.','*blinks* Yes. Good. Hurry, please, it is staring.'],
+      ok:['Acceptable. My eye is twitching. Keep going.','Fine. Fine. Do not make it look at me.'],
+      bad:['I SAW THAT. And IT saw that too!!','Do not do that. Do not do that. I will have to watch the consequences.'],
+      hint:['Look closely. Not at the boss. Look HERE:','I have looked at the board, then at it, then at the board. Try:'],
+      hit:['It ate them. I watched it. I watched ALL of it.','My eye cannot unsee that.'],
+      king:['THE KING. I SAW THE KING GO. MY EYE. MY EYE.','I am closing my eye. It will not close. I see everything.'],
+      quiet:['It is not moving. I am watching it. It is watching me. This is bad.','Do not blink. I cannot. That is fine for me. Not for you.']},
+    hershel:{
+      hello:['>_ hi. uh. nobody said there was a boss. the gambit does NOT cover this','>_ ok formation first. then we run. lol. not lol'],
+      good:['>_ nice. pls hurry tho','good move lol >_ is it looking at me','>_ approved. i am hiding in the terminal'],
+      ok:['>_ ok. fine. whatever. dont die','ok >_ just keep it away from my keyboard'],
+      bad:['>_ oof. oof oof oof','that was bad lol. no. not lol. NOT LOL','>_ pls dont'],
+      hint:['>_ try this and dont look at it:','>_ ok i looked at the board for you. do this:'],
+      hit:['>_ it ate your pieces. i am not ok','>_ error. error. error. cannot process that','omg omg omg >_'],
+      king:['>_ THE KING. thats not in the formation','>_ i quit. i am quitting the gambit. i am quitting everything'],
+      quiet:['>_ its quiet. why is it quiet','>_ ... >_ ... please say something']},
+    sponge:{
+      hello:["I'm ready to coach! ...Is that the boss? It's not as scary as... AAAH IT'S VERY SCARY!",'This is going to be great!! ...I want to go home to my pineapple.'],
+      good:['WOW! Amazing! Please do another one before it gets us!!','Yes yes yes! Great job! My knees are shaking, hee hee!','Best move ever!! I am only crying a little!'],
+      ok:["That's a good one! I think! I'm hiding in a barrel!",'Nice! Keep going! Do not look at its eyes!'],
+      bad:['BARNACLES! That was a BIG oopsie!!','Oh no oh no oh no! That is NOT how you scare it away!'],
+      hint:['Okay okay okay! Quick! Try this one!!','I looked at the board with one eye. Try:'],
+      hit:['IT ATE THEM!! The little pieces!! They had FAMILIES!!','BARNACLES!! It is coming closer!!'],
+      king:['NOT THE KING!!! I will faint! *faints a little*','THE KING!! This is the worst day since the fry cook incident!'],
+      quiet:["It's quiet... too quiet... Hello? Mr. Boss? Please go home?",'Is it gone? I will just peek... NOPE. Still there.']},
+    whiskers:{
+      hello:['Meow. I am not scared. I am merely... repositioning myself. Behind you.','I am a world-class coach. I fear nothing. *tail puffs up to triple size*'],
+      good:['Mrrrow! Acceptable. Now do it again. FASTER.','*slow blink* Yes. Good. I was not looking at it. I was not.'],
+      ok:['Mm. Fine. I have seen better, by a dog. Hurry up.','Meh. Keep going. I am just near the exit. For unrelated reasons.'],
+      bad:['HSSSSS!! That made it ANGRIER. I am on the curtains now.','That was a catastrophe. I am going to sit on top of the fridge.'],
+      hint:['Hsss. Fine. I shall help. Do this, and do not tell anyone I whispered:','*from under the couch* Try this:'],
+      hit:['HSSSS!! It ate them! I am not scared. My fur just does this.','I did NOT jump. I leaped. On purpose. Gracefully.'],
+      king:['THE KING?! I am not screaming. This is a very loud meow.','*vanishes* ...I am in the vent. It is a strategy.'],
+      quiet:['It is quiet. I do not trust quiet. I am a cat. I know quiet.','*stares at it* *it stares back* *runs away*']},
+    chaze:{
+      hello:['Hello. I am ChazE. That is not on the Booty Tickle plan. Gulp.','...Hi. The boss is big. Stay calm. I am calm. Very calm.'],
+      good:['Solid. Hurry.','Nice. Now quietly.','Good. Do not wake it more.'],
+      ok:['Fine. Yikes.','Okay. Okay okay.'],
+      bad:['Ouch. Ouch ouch.','Yikes. YIKES.','No. No no.'],
+      hint:['Okay. Try this. Fast:','Quietly. Do this one:'],
+      hit:['Ouch. That is a lot of pieces.','Yikes. Big yikes.'],
+      king:['The king. Yikes. We are done. We are so done.','THE KING. This was not in the gambit.'],
+      quiet:['Quiet. I dislike quiet.','It is looking. Do not move. Actually move. Move!']},
+    starboy:{
+      hello:['Hi! I am Starboy. The star formation does not work on... that. Is it eating the light?','Shine on! ...Shine on?! It is very dark over there!'],
+      good:['Shining!! Now shine FASTER, it is coming!','A star move! My glow is shaking though.','Brilliant! I am nearly out of light.'],
+      ok:['Nice. A dim star is still a star.','Not bad. I am flickering a little.'],
+      bad:['That dimmed the star! And the boss ate the light!','A black hole! A BLACK HOLE! There is already one over there!'],
+      hint:['Quick, before my glow gives us away. Try this:','The stars say do this one. Quietly:'],
+      hit:['It swallowed the stars!! Our beautiful stars!!','The light is going out! I am going out!'],
+      king:['THE KING!! THE STAR WENT OUT!!','My star is cracking!! Do not let it get dark!!'],
+      quiet:['It is dark and quiet and I hate that. Shine, please. Anyone.','I am hiding behind a constellation. It is not helping.']},
+    dort:{
+      hello:['Oh. Oh no. Uh. I only know how to throw rooks. Is there a rook for THAT?','Okay so, plan: sacrifice a rook. ...At the boss? ...Yeah. Yeah, that sounds scary.'],
+      good:['Nice. Please do it faster, I want to go home.','Good move. I am not a good coach but that was good.'],
+      ok:['Okay. Maybe sac a rook. Please.','Fine I guess. It is looking at me.'],
+      bad:['Yeah that was bad. I would have sacked a rook, but that is not better. Is it better?','Oof. Throw a rook. Throw ALL the rooks.'],
+      hint:['Okay, rook sac, probably? Or try this:','I looked and it was scary. Try:'],
+      hit:['It ate them. I do not have enough rooks for this.','Okay that is a lot of pieces.'],
+      king:['THE KING. Sacrifice a rook! Anything! A rook!','Not the king. Rook sac. ROOK SAC.'],
+      quiet:['It is quiet. Should I sac a rook? Is that how this works?','Why is it quiet. I only know rooks.']},
+    verity:{
+      hello:['I am so happy to coach you! :) ...Is that the boss? :) It is fine :) :) :)','Smile while you play! :) I am smiling! :) My hands are shaking :)'],
+      good:['Perfect! :D Please do it again very quickly :)','Yesss :) I am smiling so wide :) ...so wide :)'],
+      ok:['That is nice :) the boss is also nice :) it is not nice :)','Fine! :) I am totally calm :)'],
+      bad:['Oh no :) that was bad :) I am still smiling :) it hurts :)','Oopsie :) We are all going to be okay :) We are not :)'],
+      hint:['Smile and try this one! :) Quickly :)','I looked at it for you :) do not look at it :) Try:'],
+      hit:['It ate them :) it is fine :) it is not fine :)',':) :) :) :) :) :) :)'],
+      king:['THE KING :) I AM STILL SMILING :) THE KING :)','I am smiling so hard it hurts :) THE KING!! :)'],
+      quiet:['It is quiet :) that is nice :) I hate it :)','Everything is fine :) everything is fine :)']}
+  };
+  const SC=SCARED[CO?CO.id:'']||SCARED.sponge;
+  const scLine=(k)=>CO.only?rpick(CO.only):rpick(SC[k]);
+  const sqB=i=>'abcdefghijklmnop'[i%16]+(16-(i/16|0));
+  const N=16,VB={p:100,n:320,b:330,r:500,q:900,k:20000};
+  const MAXHP=8,MAXCAP=3,SAYS=['I see you.','Stay still.','Your pieces are so loud.','There is no one coming.','Hold hands. It will not help.','...','Closer.','You can hear me breathing.'];
+  let g,boss,fallen,turn,over,sel,mv,log,timer=0,busy=false,allyAlive,meAlive,say='',snd=true,hearts,hint,cm;
+  root.innerHTML=`<div class="mdBoard horror" id="bB"><div class="bsCells" id="bC"></div><img id="bsBoss" src="img/boss.png" alt="Boss"><div class="bsVig"></div><div class="bsRed" id="bR"></div></div><aside class="mdSide" id="bS"></aside>`;
+  const B=q('#bB'),C=q('#bC'),SD=q('#bS'),BI=q('#bsBoss'),RED=q('#bR');
+  C.style.gridTemplateColumns=`repeat(${N},1fr)`;C.style.gridTemplateRows=`repeat(${N},1fr)`;
+  /* tiny horror audio */
+  let ac=null,drone=null;
+  function audioOn(){try{if(!snd)return;ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+    if(!drone){const o=ac.createOscillator(),o2=ac.createOscillator(),gn=ac.createGain(),lf=ac.createOscillator(),lg=ac.createGain();
+      o.type='sawtooth';o.frequency.value=43;o2.type='sine';o2.frequency.value=45.5;gn.gain.value=.035;lf.frequency.value=.25;lg.gain.value=.02;
+      lf.connect(lg);lg.connect(gn.gain);o.connect(gn);o2.connect(gn);gn.connect(ac.destination);o.start();o2.start();lf.start();drone={o,o2,lf,gn}}}catch(e){}}
+  function audioOff(){try{if(drone){drone.o.stop();drone.o2.stop();drone.lf.stop();drone=null}}catch(e){}}
+  function thud(big){try{if(!ac||!snd)return;const o=ac.createOscillator(),gn=ac.createGain();o.type='sine';o.frequency.setValueAtTime(big?90:70,ac.currentTime);
+    o.frequency.exponentialRampToValueAtTime(28,ac.currentTime+.35);gn.gain.setValueAtTime(big?.5:.3,ac.currentTime);gn.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.45);
+    o.connect(gn);gn.connect(ac.destination);o.start();o.stop(ac.currentTime+.5)}catch(e){}}
+  cleanup=()=>{clearTimeout(timer);audioOff();try{ac&&ac.close()}catch(e){}ac=null};
+
+  const inb=(x,y)=>x>=0&&y>=0&&x<N&&y<N;
+  const range=()=>boss.hp<=3?8:6;
+  function fresh(){
+    g=new Array(N*N).fill(null);const back='rnbqkbnr';
+    for(const[o,off]of[['me',0],['ally',8]])for(let i=0;i<8;i++){
+      g[15*N+off+i]={t:back[i],o,home:15*N+off+i};g[14*N+off+i]={t:'p',o,home:14*N+off+i};}
+    hearts={me:2,ally:2};boss={x:8,y:2,hp:MAXHP};fallen=[];turn='me';over=null;sel=-1;mv=[];busy=false;allyAlive=true;meAlive=true;say='';hint=null;cm=CO?{text:scLine('hello')}:null;
+    log=[TWO?'Player 1 (Blue) moves first. Your pieces cannot capture each other, only the boss.':'Your move. Your pieces cannot capture each other, only the boss.','The red-shaded squares are where the boss can reach next.'];
+    if(AB&&AB.hi)logAdd(log,`🗨 ${esc(AB.name)}: “${esc(AB.hi)}”`);
+  }
+  function pmoves(o,i,g2){ // moves for the piece on square i: {to,strike}
+    const p=g2[i],x=i%N,y=i/N|0,out=[];
+    const add=(tx,ty)=>{if(!inb(tx,ty))return false;const t=ty*N+tx;
+      if(tx===boss.x&&ty===boss.y){out.push({from:i,to:t,strike:true});return false}
+      if(g2[t])return false;out.push({from:i,to:t});return true};
+    if(p.t==='p'){
+      if(add(x,y-1)&&y===14)add(x,y-2);
+      for(const dx of[-1,1])if(x+dx===boss.x&&y-1===boss.y)out.push({from:i,to:boss.y*N+boss.x,strike:true});
+    }else if(p.t==='n'||p.t==='k'){
+      for(const[dx,dy]of p.t==='n'?KN:KG)add(x+dx,y+dy);
+    }else{
+      for(const[dx,dy]of p.t==='r'?RD:p.t==='b'?BD:RD.concat(BD)){let tx=x+dx,ty=y+dy;while(add(tx,ty)){tx+=dx;ty+=dy}}
+    }
+    return out;
+  }
+  function allMoves(o){const out=[];for(let i=0;i<g.length;i++)if(g[i]&&g[i].o===o)for(const m of pmoves(o,i,g))out.push(m);return out}
+  function dangerSet(){ // squares the boss can sweep over next turn
+    const s=new Set(),R=range();
+    for(const[dx,dy]of KG)for(let d=1;d<=R;d++){const x=boss.x+dx*d,y=boss.y+dy*d;if(!inb(x,y))break;s.add(y*N+x)}
+    return s;
+  }
+  function strikers(x,y){ // how many of my pieces could hit a boss standing on (x,y)
+    const keep={x:boss.x,y:boss.y};boss.x=x;boss.y=y;let n=0;
+    for(let i=0;i<g.length;i++)if(g[i]&&!(i===y*N+x)){if(pmoves(g[i].o,i,g).some(m=>m.strike))n++}
+    boss.x=keep.x;boss.y=keep.y;return n;
+  }
+  function strike(o,m){
+    boss.hp--;const p=g[m.from];
+    logAdd(log,`⚔ ${cap1(POSS[o])} ${PNAME[p.t].toLowerCase()} hits the boss! (${Math.max(0,boss.hp)}/${MAXHP})`);
+    if(AB&&o==='ally'&&Math.random()<.4){const t=quip(AB,'cap');if(t)logAdd(log,t)}
+    thud(false);flash(.35);
+    // revive the most valuable fallen piece
+    for(let rv=0;rv<2&&boss.hp>0;rv++){
+    fallen.sort((a,b)=>VB[b.t]-VB[a.t]);
+    const idx=fallen.findIndex(f=>f.t!=='k'&&(f.o==='me'?meAlive:allyAlive));
+    if(idx>=0){
+      const f=fallen.splice(idx,1)[0];let sq=f.home;
+      if(g[sq]||sq===boss.y*N+boss.x){
+        let bd=1e9;sq=-1;
+        for(let i=0;i<g.length;i++){if(g[i]||i===boss.y*N+boss.x)continue;const x=i%N,y=i/N|0;if(y<12)continue;
+          const d=Math.abs(x-(f.home%N))+Math.abs(y-(f.home/N|0));if(d<bd){bd=d;sq=i}}}
+      if(sq>=0){g[sq]={t:f.t,o:f.o,home:f.home};logAdd(log,`✨ A ${PNAME[f.t].toLowerCase()} claws its way back.`)}
+    }}
+    if(boss.hp<=0){over={win:true,why:'The boss collapses into the dark.'};clearTimeout(timer);busy=false}
+  }
+  function doMove(o,m){
+    if(m.strike){strike(o,m);return}
+    const p=g[m.from];g[m.from]=null;g[m.to]=p;
+    if(p.t==='p'&&(m.to/N|0)===0)p.t='q';
+  }
+  /* every legal move of side o with a score, best first (no randomness). Used by the ally bot and by the coach */
+  function evalMoves(o){
+    const ms=allMoves(o);if(!ms.length)return[];
+    const dz=dangerSet();let ksq=-1;
+    for(let i=0;i<g.length;i++)if(g[i]&&g[i].o===o&&g[i].t==='k')ksq=i;
+    const hot=ksq>=0&&dz.has(ksq),out=[];
+    for(const m of ms){
+      const p=g[m.from];let s=0;
+      if(m.strike){ // hitting the boss: damage plus fallen pieces return
+        s=700;if(dz.has(m.from))s-=p.t==='k'?9000:VB[p.t]*.5;
+      }else{
+        const tx=m.to%N,ty=m.to/N|0;
+        const d0=Math.max(Math.abs(m.from%N-boss.x),Math.abs((m.from/N|0)-boss.y)),d1=Math.max(Math.abs(tx-boss.x),Math.abs(ty-boss.y));
+        s+=(d0-d1)*(p.t==='k'?-6:4);
+        if(dz.has(m.to))s-=p.t==='k'?9000:VB[p.t]*.5;
+        if(dz.has(m.from)&&!dz.has(m.to))s+=p.t==='k'?6000:VB[p.t]*.3;
+        // can it hit the boss next turn from there?
+        const gg=g.slice();gg[m.from]=null;gg[m.to]=p;if(pmoves(o,m.to,gg).some(z=>z.strike))s+=300;
+        if(p.t==='k'&&d1<3)s-=50;
+      }
+      // a king standing in the boss's path has to run, nothing else matters
+      if(hot&&!(m.from===ksq&&!m.strike&&!dz.has(m.to)))s-=8000;
+      out.push({m,s,hot,ksq});
+    }
+    out.sort((a,b)=>b.s-a.s);return out;
+  }
+  function allyMove(){
+    if(!allyAlive)return null;
+    const r=evalMoves('ally');if(!r.length)return null;
+    if(Math.random()<(AB.blunder||0)*.6)return r[rnd(r.length)].m;
+    const amp=10+(AB.noise||0)*.25;let best=null,bv=-1e12;
+    for(const e of r){const v=e.s+Math.random()*amp;if(v>bv){bv=v;best=e.m}}
+    return best;
+  }
+  const dscB=m=>{const p=g[m.from];return m.strike?`hit the boss with your ${PNAME[p.t].toLowerCase()} on ${sqB(m.from)}`:`move your ${PNAME[p.t].toLowerCase()} from ${sqB(m.from)} to ${sqB(m.to)}`};
+  function coachRate(m,o){
+    const r=evalMoves(o),best=r[0],pl=r.find(e=>e.m.from===m.from&&e.m.to===m.to&&!!e.m.strike===!!m.strike);
+    if(!best||!pl)return null;
+    const cls=pl===best?'Best':rate(Math.max(.1,best.s-pl.s),[40,150,350,800]);
+    let ex='';
+    if(cls==='Best'||cls==='Excellent'){if(m.strike)ex='You hit the boss!'}
+    else if(best.hot&&m.from!==best.ksq)ex="Your king is in the boss's path, it has to move!";
+    else ex=`Better was to ${dscB(best.m)}.`;
+    const k=(cls==='Best'||cls==='Excellent')?'good':cls==='Good'?'ok':'bad';
+    return{cls,text:(TWO?NM[o]+': ':'')+(CO.only?rpick(CO.only):rpick(SC[k])+(ex?' '+ex:''))};
+  }
+  function hintNow(){
+    if(!CO||over||busy||!(turn==='me'||(turn==='ally'&&TWO)))return;
+    const r=evalMoves(turn);if(!r.length)return;
+    const e=r[0];hint=e.m;
+    cm={text:(TWO?NM[turn]+': ':'')+(CO.only?rpick(CO.only):(e.hot?`THE KING IS IN ITS PATH!! You should ${dscB(e.m)}!`:`${rpick(SC.hint)} ${dscB(e.m)}.`))};
+    draw();
+  }
+  function bossMove(){
+    const R=range();let best=null,bv=-1e9;
+    const mine=[];for(let i=0;i<g.length;i++)if(g[i])mine.push([i%N,i/N|0]);
+    for(const[dx,dy]of KG){
+      const path=[];
+      for(let d=1;d<=R;d++){
+        const x=boss.x+dx*d,y=boss.y+dy*d;if(!inb(x,y))break;
+        const i=y*N+x;
+        if(g[i]&&g[i].t==='k'&&hearts[g[i].o]>1){ // a wounded king stops the charge in front of him
+          const lx=boss.x+dx*(d-1),ly=boss.y+dy*(d-1);let s0=600;for(const k of path)s0+=VB[g[k].t];
+          const val0=s0-strikers(lx,ly)*90+Math.random()*30;
+          if(val0>bv){bv=val0;best={x:lx,y:ly,path:path.slice(),hitKing:g[i].o}}
+          break}
+        if(g[i])path.push(i);
+        const stopHere=path.length>=MAXCAP;
+        let s=0;for(const k of path)s+=VB[g[k].t];
+        const sc=strikers(x,y);
+        let dist=1e9;for(const[px,py]of mine){const dd=Math.max(Math.abs(px-x),Math.abs(py-y));if(dd<dist&&!(px===x&&py===y))dist=dd}
+        const val=s-sc*(path.length?90:140)-(s?0:dist*14)+Math.random()*30;
+        if(val>bv){bv=val;best={x,y,path:path.slice()}}
+        if(stopHere)break;
+      }
+    }
+    return best;
+  }
+  function flash(a){RED.style.transition='none';RED.style.opacity=a;requestAnimationFrame(()=>{RED.style.transition='opacity .6s';RED.style.opacity=0})}
+  function slash(x0,y0,x1,y1){
+    const cs=B.clientWidth/N,ax=(x0+.5)*cs,ay=(y0+.5)*cs,bx=(x1+.5)*cs,by=(y1+.5)*cs,len=Math.hypot(bx-ax,by-ay),ang=Math.atan2(by-ay,bx-ax)*180/Math.PI;
+    const d=document.createElement('div');d.className='bsSlash';d.style.cssText=`left:${ax}px;top:${ay}px;width:${len}px;transform:rotate(${ang}deg)`;B.appendChild(d);setTimeout(()=>d.remove(),950);
+  }
+  function bossTurn(){
+    const m=bossMove();if(!m){afterBoss();return}
+    const x0=boss.x,y0=boss.y;let kingDead=null,n=0;
+    for(const i of m.path){const p=g[i];fallen.push({t:p.t,o:p.o,home:p.home});g[i]=null;n++;
+      if(p.t==='k')kingDead=p.o}
+    boss.x=m.x;boss.y=m.y;
+    if(m.hitKing){hearts[m.hitKing]--;n++;logAdd(log,`💔 The boss smashes ${POSS[m.hitKing]} king! ${hearts[m.hitKing]} heart left.`)}
+    if(n){slash(x0,y0,m.x,m.y);B.classList.remove('shake');void B.offsetWidth;B.classList.add('shake');flash(Math.min(.6,.15+n*.1));thud(true);
+      logAdd(log,`🩸 The boss tears through ${n} piece${n>1?'s':''}.`);say=SAYS[rnd(SAYS.length)]}
+    else{logAdd(log,'The boss creeps closer.');thud(false);say=SAYS[rnd(SAYS.length)]}
+    const killArmy=o=>{for(let i=0;i<g.length;i++)if(g[i]&&g[i].o===o){fallen.push({t:g[i].t,o,home:g[i].home});g[i]=null}};
+    if(kingDead==='ally'){allyAlive=false;killArmy('ally');logAdd(log,`💀 ${cap1(POSS.ally)} king has fallen. Their army is gone.`)}
+    if(kingDead==='me'){
+      if(TWO){meAlive=false;killArmy('me');logAdd(log,`💀 ${cap1(POSS.me)} king has fallen. Their army is gone.`)}
+      else over={win:false,why:'Your king was taken.'}}
+    if(!over){
+      if(TWO){if(!meAlive&&!allyAlive)over={win:false,why:'Both kings have fallen.'}}
+      else{let meLeft=false;for(const p of g)if(p&&p.o==='me')meLeft=true;if(!meLeft)over={win:false,why:'Your army was wiped out.'}}
+    }
+    if(CO&&!over)cm={text:scLine(m.hitKing||kingDead?'king':n?'hit':'quiet')};
+    afterBoss();
+  }
+  function afterBoss(){
+    if(over||meAlive){turn='me';busy=false;draw()}
+    else toAlly();
+  }
+  function afterMe(){draw();if(over)return;toAlly()}
+  function afterAlly(){draw();if(over)return;toBoss()}
+  function toBoss(){turn='boss';busy=true;draw();timer=setTimeout(bossTurn,520)}
+  function toAlly(){
+    if(!allyAlive||!allMoves('ally').length){toBoss();return}
+    turn='ally';
+    if(TWO){busy=false;draw();return}
+    busy=true;draw();
+    timer=setTimeout(()=>{
+      const am=allyMove();if(am)doMove('ally',am);
+      draw();if(over){busy=false;return}
+      toBoss();
+    },420);
+  }
+  function draw(){
+    let h='';const tg=new Map(mv.map(m=>[m.to,m])),dz=over?new Set():dangerSet();
+    const bpos=boss.y*N+boss.x;
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+      const i=y*N+x,p=g[i];let cls='sq'+((x+y)%2?' d':'');
+      if(dz.has(i))cls+=' dz';if(i===sel)cls+=' sel';if(hint&&(hint.from===i||hint.to===i))cls+=' hint';if(p&&p.t==='k'&&dz.has(i))cls+=' chk';
+      let inner='';
+      if(p)inner+=`<i class="halo" style="background:${p.o==='me'?'#2f6fed':'#2ea043'}"></i>`+pieceSVG(p.t,p.o==='me'?'w':'b');
+      if(p&&p.t==='k')inner+=`<span class="crown" style="color:#ff4d6d">${'♥'.repeat(Math.max(0,hearts[p.o]))}</span>`;
+      if(tg.has(i))inner+=(p||i===bpos)?'<span class="ring" style="box-shadow:inset 0 0 0 4px rgba(255,40,40,.95)"></span>':'<span class="dot"></span>';
+      h+=`<div class="${cls}" data-i="${i}">${inner}</div>`;
+    }
+    C.innerHTML=h;
+    const cs=100/N,sz=cs*2.1;
+    BI.style.width=BI.style.height=sz+'%';BI.style.left=((boss.x+.5)*cs-sz/2)+'%';BI.style.top=((boss.y+.5)*cs-sz/2)+'%';
+        side();
+  }
+  function side(){
+    const meN=g.filter(p=>p&&p.o==='me').length,alN=g.filter(p=>p&&p.o==='ally').length;
+    let h=`<h3>🩸 Teamwork <span class="note">${TWO?'· Local 2 Player':''}</span></h3>`;
+    h+=`<div><div class="note" style="margin-bottom:4px">Boss health ${Math.max(0,boss.hp)}/${MAXHP}</div><div class="hpBar"><b style="width:${Math.max(0,boss.hp)/MAXHP*100}%"></b></div></div>`;
+    h+=`<div class="bossSay">${say?'“'+say+'”':'&nbsp;'}</div>`;
+    if(over)h+=`<div class="banner">${over.win?'You survived. 🎉':'You are gone...'}<br><small style="font-weight:500;color:var(--muted)">${over.why}</small></div>`;
+    else h+=`<div class="stat">${turn==='me'?(TWO?'Player 1 (Blue), your move':'Your move'):turn==='ally'?(TWO?'Player 2 (Green), your move':esc(AB.name)+' moves...'):'The boss moves...'}</div>`;
+    if(CO)h+=coachBox(CO,cm||{text:CO.hello},!over&&!busy&&(turn==='me'||(turn==='ally'&&TWO)));
+    h+=`<div class="pRow${meAlive?'':' out'}"><i style="background:#2f6fed"></i>${NM.me}<span>${meAlive?meN+' pieces · king '+'♥'.repeat(Math.max(0,hearts.me)):'fallen'}</span></div><div class="pRow${allyAlive?'':' out'}"><i style="background:#2ea043"></i>${AB?avatar(AB):''}${esc(NM.ally)}<span>${allyAlive?alN+' pieces · king '+'♥'.repeat(Math.max(0,hearts.ally)):'fallen'}</span></div><div class="pRow"><i style="background:#7a0000"></i>Fallen<span>${fallen.length} waiting to return</span></div>`;
+    h+=`<p class="note">Move a piece onto the boss's square to hit him: you stay where you are, he takes 1 damage and your two most valuable fallen pieces return. The boss moves up to ${range()} squares in a line and takes up to ${MAXCAP} pieces on the way.</p>`;
+    h+=`<div class="log">${logHtml(log)}</div><div class="row"><button class="btn go" id="bRe">Restart</button><button class="btn" id="bSet">⚙ Setup</button><button class="btn" id="bSn">${snd?'🔊 Sound on':'🔇 Sound off'}</button></div>`;
+    SD.innerHTML=h;
+  }
+  C.onclick=e=>{
+    const c=e.target.closest('.sq');if(!c||over||busy)return;
+    const mine=turn==='me'||(turn==='ally'&&TWO);if(!mine)return;
+    const i=+c.dataset.i;audioOn();
+    const m=sel>=0&&mv.find(x=>x.to===i);
+    if(m){
+      const who=turn,fb=CO?coachRate(m,who):null;
+      doMove(who,m);sel=-1;mv=[];hint=null;if(fb)cm=fb;
+      if(who==='me')afterMe();else afterAlly();return}
+    const p=g[i];if(p&&p.o===turn){sel=i;mv=pmoves(turn,i,g)}else{sel=-1;mv=[]}
+    draw();
+  };
+  SD.onclick=e=>{
+    const t=e.target.closest('button');if(!t)return;
+    if(t.id==='cHint'){hintNow();return}
+    if(t.id==='bSet'){back();return}
+    if(t.id==='bRe'){clearTimeout(timer);fresh();draw()}
+    if(t.id==='bSn'){snd=!snd;if(snd)audioOn();else audioOff();side()}
+  };
+  fresh();draw();
+}
+})();
+</script>
+<script>
+/* ======================= ACCOUNTS, ELO & LEADERBOARD ======================= */
+(()=>{
+/* Your Supabase project (the anon key is meant to be public). Run supabase.sql in that project once. */
+const SB_DEFAULT={url:'https://isgkxiiffxgkzxsclfcd.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlzZ2t4aWlmZnhna3p4c2NsZmNkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczODU2NjMsImV4cCI6MjExMjk2MTY2M30.b8evl-woT6OVQsKt6dKhsHBQYOhgNY8uSov1ZyGhrF4'};
+
+const h2=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const EMOJI=['🦊','🐼','🐸','🐙','🦉','🐲','🦄','🐧','🐱','🐶','🦁','🐯','🐵','🐢','🦖','👾','🤖','👻','🎩','♞','♛','🔥','⚡','🌙'];
+const sbCfg=()=>({url:(SB_DEFAULT.url||'').trim().replace(/\/+$/,''),key:(SB_DEFAULT.key||'').trim()});
+
+/* the logged-in account (cached in this browser), or null */
+let acct=store.get('acct',null);
+const saveA=()=>store.set('acct',acct?JSON.parse(JSON.stringify(acct,(k,v)=>k[0]==='_'?undefined:v)):null);
+const fromServer=a=>({id:a.id,username:a.username,pfp:a.pfp,elo:a.elo,peak:a.peak,games:a.games,w:a.wins,l:a.losses,d:a.draws});
+function setAcct(a,token){acct=Object.assign({token:token||(acct&&acct.token),pending:(acct&&acct.pending)||[],sync:'ok',err:''},fromServer(a));saveA();rerender()}
+function rerender(){refreshNav();refreshUI();try{render()}catch(e){}}
+
+/* ---------- server calls ---------- */
+async function rpc(name,args){
+  const c=sbCfg();
+  const res=await fetch(c.url+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:c.key,Authorization:'Bearer '+c.key,'Content-Type':'application/json'},body:JSON.stringify(args)});
+  if(!res.ok){let m='error '+res.status;try{m=(await res.json()).message||m}catch(e){}const e=new Error(m);e.status=res.status;throw e}
+  const t=await res.text();return t?JSON.parse(t):null;
+}
+async function loadBoard(){
+  const c=sbCfg();
+  const r=await fetch(c.url+'/rest/v1/accounts?select=id,username,pfp,elo,peak,games,wins,losses,draws&games=gte.1&order=elo.desc&limit=100',{headers:{apikey:c.key,Authorization:'Bearer '+c.key}});
+  if(!r.ok){let m='error '+r.status;try{m=(await r.json()).message||m}catch(e){}throw new Error(m)}
+  return r.json();
+}
+let busy=false;
+async function flush(){
+  if(!acct||busy||!acct.pending.length)return;
+  busy=true;acct.sync='syncing';refreshUI();
+  try{
+    while(acct&&acct.pending.length){
+      const g=acct.pending[0];
+      try{
+        const r=await rpc('report_game',{p_token:acct.token,p_opp_elo:g.opp,p_score:g.score,p_weight:g.w});
+        acct.pending.shift();const p=acct.pending;setAcct(r.account);acct.pending=p;acct.sync=p.length?'pending':'ok';saveA();
+      }catch(e){
+        if(!e.status){acct.sync='offline';break}
+        if(/too fast/.test(e.message)){await sleep(4500);continue}
+        if(/not logged in/.test(e.message)){logoutLocal();break}
+        acct.pending.shift();acct.err=e.message;saveA();
+      }
+    }
+  }finally{busy=false;if(acct){saveA()}rerender()}
+}
+async function refreshAccount(){
+  if(!acct)return;
+  try{const a=await rpc('get_account',{p_token:acct.token});const p=acct.pending;setAcct(a);acct.pending=p;saveA();flush()}
+  catch(e){if(e.status&&/not logged in/.test(e.message))logoutLocal();else if(acct){acct.sync='offline';saveA();refreshUI()}}
+}
+function logoutLocal(){acct=null;saveA();rerender()}
+
+/* ---------- Elo (shown immediately; the server then confirms the real number) ---------- */
+const kFactor=p=>p.games<10?40:p.games<30?28:20;
+function rateCore(o){
+  if(!acct)return o.unrated?null:{html:'<p class="eloLine">📈 <button class="btn" data-kfopen="au">Log in or sign up</button> to track your Elo and join the leaderboard.</p>',text:'Log in (Account, in the sidebar) to track your Elo.'};
+  if(o.unrated)return{html:`<p class="eloLine dim">📈 ${h2(o.unrated)}</p>`,text:o.unrated};
+  const opp=Math.min(3000,o.oppElo),w=o.w||1,exp=1/(1+Math.pow(10,(opp-acct.elo)/400));
+  const d=Math.round(kFactor(acct)*w*(o.score-exp)),before=acct.elo;
+  acct.elo=Math.max(100,Math.min(3000,acct.elo+d));acct.games++;
+  if(o.score===1)acct.w++;else if(o.score===0)acct.l++;else acct.d++;
+  acct.peak=Math.max(acct.peak,acct.elo);
+  acct.pending.push({opp:Math.round(opp),score:o.score,w});saveA();flush();rerender();
+  const r={before,after:acct.elo,delta:acct.elo-before},sg=r.delta>0?'+'+r.delta:String(r.delta),prov=acct.games<10?' (provisional)':'';
+  return{html:`<p class="eloLine ${r.delta>=0?'up':'down'}">📈 <b>${h2(acct.username)}</b>: Elo ${r.before} → <b>${r.after}</b> (${sg})${prov}</p>`,text:`Elo ${r.before} → ${r.after} (${sg})${prov}`};
+}
+window.KF_rate=o=>{const r=rateCore(o);return r?r.html:''};
+window.KF_rateText=o=>{const r=rateCore(o);return r?r.text:''};
+
+/* the logged-in player, for the "You" label under the board */
+function pfpInner(s){
+  s=typeof s==='string'&&s?s:'e:🙂';
+  if(s.startsWith('i:')){const u=s.slice(2);
+    if(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(u)&&u.length<30000)return`<img src="${u}" alt="" style="object-fit:cover">`;
+    s='e:🙂'}
+  return h2([...s.slice(2)].slice(0,4).join(''));
+}
+window.KF_acct=()=>acct?{name:acct.username,elo:acct.elo,inner:pfpInner(acct.pfp)}:null;
+
+/* ---------- UI ---------- */
+const st=document.createElement('style');
+st.textContent=`
+#kfOv{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:none;align-items:center;justify-content:center;padding:14px}
+#kfOv.show{display:flex}
+.kfBox{background:var(--panel);border-radius:14px;width:min(820px,100%);max-height:94vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.kfHead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--panel2)}
+.kfTabs{display:flex;gap:6px;flex-wrap:wrap}
+.kfTabs button{background:transparent;border:0;color:var(--muted);font-weight:700;font-size:15px;padding:8px 12px;border-radius:8px;cursor:pointer}
+.kfTabs button.on{background:#1c1b19;color:#fff;box-shadow:inset 0 -3px 0 var(--accent)}
+.kfBody{padding:14px 16px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.kfPfp{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#3c3a37;display:inline-flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0}
+.kfPfp.big{width:64px;height:64px;font-size:36px}
+.kfTable{display:flex;flex-direction:column;gap:4px}
+.kfRow{display:grid;grid-template-columns:38px 44px 1fr 74px 96px;align-items:center;gap:8px;background:var(--panel2);border-radius:8px;padding:6px 10px}
+.kfRow.me{box-shadow:inset 0 0 0 2px var(--accent)}
+.kfRow .rk{font-weight:800;color:var(--muted);text-align:center}
+.kfRow .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kfRow .el{font-weight:800;font-size:18px;text-align:right}
+.kfRow .wl{color:var(--muted);font-size:12px;text-align:right}
+.kfCard{background:var(--panel2);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.kfCard .meta{flex:1;min-width:140px}.kfCard .meta b{font-size:16px}.kfCard .meta small{display:block;color:var(--muted)}
+.kfCard.act{box-shadow:inset 0 0 0 2px var(--accent)}
+.kfForm{display:flex;flex-direction:column;gap:10px;background:var(--panel2);border-radius:10px;padding:12px}
+.kfBody input[type=text],.kfBody input[type=password]{background:#1c1b19;border:1px solid #3c3a37;color:#fff;border-radius:8px;padding:9px 11px;font-size:15px;width:100%;box-sizing:border-box}
+.kfEmojis{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:5px}
+.kfEmojis button{background:#1c1b19;border:2px solid transparent;border-radius:8px;font-size:22px;padding:5px;cursor:pointer}
+.kfEmojis button.on{border-color:var(--accent)}
+.kfBad{color:#ff7b7b;font-size:13px}.kfOkc{color:#7fd48a;font-size:13px}
+.kfBody .hint2{color:var(--muted);font-size:13px;margin:0}
+.eloLine{margin:0 0 10px;font-size:15px}.eloLine.up b:last-of-type{color:#7fd48a}.eloLine.down{color:#ffb3b3}.eloLine.dim{color:var(--muted);font-size:13px}
+#kfToast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#1c1b19;border:1px solid var(--accent);color:#fff;padding:10px 16px;border-radius:10px;z-index:300;display:none;font-weight:600;max-width:90vw}
+@media (max-width:560px){.kfRow{grid-template-columns:30px 38px 1fr 62px}.kfRow .wl{display:none}}
+`;
+document.head.appendChild(st);
+document.body.insertAdjacentHTML('beforeend',`<div id="kfOv"><div class="kfBox"><div class="kfHead"><div class="kfTabs"><button data-tab="lb">🏆 Leaderboard</button><button data-tab="au">👤 Account</button></div><button class="btn" id="kfClose">✕ Close</button></div><div class="kfBody" id="kfBody"></div></div></div><div id="kfToast"></div>`);
+const ov=document.getElementById('kfOv'),kbody=document.getElementById('kfBody');
+let tab='lb',board=null,boardErr='',boardLoading=false,form=null; // form: {mode:'login'|'signup'|'pfp',user,pfp,err,wait}
+
+function toast(t){const e=document.getElementById('kfToast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3800)}
+function pfpHtml(s,big){
+  s=typeof s==='string'&&s?s:'e:🙂';
+  if(s.startsWith('i:')){const u=s.slice(2);
+    if(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(u)&&u.length<30000)return`<img class="kfPfp${big?' big':''}" src="${u}" alt="">`;
+    s='e:🙂'}
+  return`<span class="kfPfp${big?' big':''}">${h2([...s.slice(2)].slice(0,4).join(''))}</span>`;
+}
+function refreshNav(){
+  const b=document.getElementById('navProf');if(!b)return;
+  if(!acct){b.innerHTML='<i>👤</i>Log in / Sign up';return}
+  const pf=acct.pfp||'e:🙂',ic=pf.startsWith('i:')?'👤':h2([...pf.slice(2)].slice(0,2).join(''));
+  b.innerHTML=`<i>${ic}</i>${h2(acct.username)} <span style="color:var(--muted)">· ${acct.elo}</span>`;
+}
+const syncTxt=()=>!acct?'':acct.sync==='syncing'?'syncing...':acct.sync==='offline'?'<span class="kfBad">offline, will retry</span>':acct.pending.length?'sync pending':'<span class="kfOkc">✓ saved online</span>';
+function openOv(t){tab=t||tab;ov.classList.add('show');render2();if(tab==='lb')fetchBoard()}
+function closeOv(){ov.classList.remove('show')}
+function refreshUI(){if(ov.classList.contains('show'))render2()}
+async function fetchBoard(){
+  boardLoading=true;boardErr='';render2();
+  try{board=await loadBoard()}catch(e){board=null;boardErr=e.message||'Could not load the leaderboard'}
+  boardLoading=false;render2();
+}
+function render2(){
+  ov.querySelectorAll('.kfTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  const keep=kbody.scrollTop,focus=document.activeElement&&document.activeElement.id;
+  const vals={};kbody.querySelectorAll('input[type=text],input[type=password]').forEach(i=>vals[i.id]=i.value);
+  kbody.innerHTML=tab==='lb'?lbHtml():auHtml();
+  for(const id in vals){const i=document.getElementById(id);if(i&&!i.value)i.value=vals[id]}
+  kbody.scrollTop=keep;
+}
+function meCard(){
+  const p=acct;
+  return`<div class="kfCard act">${pfpHtml(p.pfp,true)}<div class="meta"><b>${h2(p.username)}</b><small>Elo <b style="color:#fff;font-size:20px">${p.elo}</b>${p.games<10?' (provisional)':''} · ${p.w}W ${p.l}L ${p.d}D · peak ${p.peak}</small><small>${syncTxt()}${acct.err?` <span class="kfBad">(${h2(acct.err)})</span>`:''}</small></div></div>`;
+}
+function lbHtml(){
+  let h=acct?meCard():`<div class="kfCard"><div class="meta"><b>Not logged in</b><small>Log in or sign up to get an Elo rating and appear on the leaderboard.</small></div><button class="btn go" data-act="goau">Log in / Sign up</button></div>`;
+  h+=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Top players</b><button class="btn" data-act="refresh">↻ Refresh</button></div>`;
+  if(boardLoading&&!board)h+='<p class="hint2">Loading...</p>';
+  else if(boardErr)h+=`<p class="kfBad">Could not load: ${h2(boardErr)}</p><p class="hint2">If this says the table does not exist, run supabase.sql in your Supabase SQL Editor.</p>`;
+  else if(board){
+    if(!board.length)h+='<p class="hint2">Nobody is on the board yet. Play a game vs a bot while logged in and you will be first!</p>';
+    h+='<div class="kfTable">'+board.map((r,i)=>`<div class="kfRow${acct&&r.id===acct.id?' me':''}"><div class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</div>${pfpHtml(r.pfp)}<div class="nm">${h2(r.username)}</div><div class="el">${r.elo|0}${r.games<10?'<span style="color:var(--muted)">?</span>':''}</div><div class="wl">${r.wins|0}W ${r.losses|0}L ${r.draws|0}D</div></div>`).join('')+'</div>';
+    h+='<p class="hint2">? = provisional (under 10 rated games). Rated: games vs a bot without a coach or takebacks. Open World, Secret Queen and ChatGPT count half.</p>';
+  }
+  return h;
+}
+const emojiGrid=pfp=>`<div class="kfEmojis">${EMOJI.map(e=>`<button data-act="emoji" data-e="${e}" class="${pfp==='e:'+e?'on':''}">${e}</button>`).join('')}</div>`;
+function auHtml(){
+  if(form&&form.mode==='pfp'){
+    return`<div class="kfForm"><b>Change your picture</b><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">${pfpHtml(form.pfp,true)}<label class="btn" style="cursor:pointer">📷 Upload photo<input type="file" id="pfFile" accept="image/*" hidden></label></div>${emojiGrid(form.pfp)}${form.err?`<div class="kfBad">${h2(form.err)}</div>`:''}<div style="display:flex;gap:8px"><button class="btn go" data-act="savepfp"${form.wait?' disabled':''}>Save</button><button class="btn" data-act="cancel">Cancel</button></div></div>`;
+  }
+  if(acct){
+    return meCard()+`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="editpfp">🖼 Change picture</button><button class="btn" data-act="logout">Log out</button></div><p class="hint2">While you are logged in, your name and picture show under the board instead of "You", and your rated games change your Elo. Your account works on any device you log in on.</p>`;
+  }
+  const f=form||{mode:'login',user:'',pfp:'e:'+EMOJI[Math.random()*EMOJI.length|0]};if(!form)form=f;
+  const su=f.mode==='signup';
+  return`<div class="kfTabs" style="margin-bottom:2px"><button data-act="mode" data-m="login" class="${su?'':'on'}">Log in</button><button data-act="mode" data-m="signup" class="${su?'on':''}">Sign up</button></div>
+  <div class="kfForm"><label class="hint2">Username${su?' (2 to 20 letters, numbers, _ . -)':''}</label><input type="text" id="auUser" maxlength="20" autocomplete="username" value="${h2(f.user)}"><label class="hint2">Password${su?' (at least 6 characters)':''}</label><input type="password" id="auPass" autocomplete="${su?'new-password':'current-password'}">
+  ${su?`<label class="hint2">Picture</label><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">${pfpHtml(f.pfp,true)}<label class="btn" style="cursor:pointer">📷 Upload photo<input type="file" id="pfFile" accept="image/*" hidden></label></div>${emojiGrid(f.pfp)}`:''}
+  ${f.err?`<div class="kfBad">${h2(f.err)}</div>`:''}<button class="btn go" data-act="${su?'signup':'login'}"${f.wait?' disabled':''}>${f.wait?'...':su?'Create account':'Log in'}</button></div>`;
+}
+function cropImage(file){
+  return new Promise((res,rej)=>{
+    const fr=new FileReader();fr.onerror=rej;
+    fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
+      const s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=72;
+      c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,72,72);
+      res('i:'+c.toDataURL('image/jpeg',.8))};im.src=fr.result};
+    fr.readAsDataURL(file);
+  });
+}
+ov.addEventListener('change',async e=>{
+  if(e.target.id!=='pfFile'||!form)return;
+  const f=e.target.files[0];if(!f)return;
+  const u=document.getElementById('auUser');if(u)form.user=u.value;
+  try{form.pfp=await cropImage(f);form.err=''}catch(x){form.err='Could not read that image.'}
+  render2();
+});
+const netErr=e=>e.status?e.message:'Could not reach the server. Check your connection.';
+ov.addEventListener('click',async e=>{
+  if(e.target===ov){closeOv();return}
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='kfClose'){closeOv();return}
+  if(t.dataset.tab){tab=t.dataset.tab;if(!(form&&form.mode!=='pfp'&&!acct))form=null;render2();if(tab==='lb')fetchBoard();return}
+  const a=t.dataset.act;if(!a)return;
+  if(a==='goau'){tab='au';render2();return}
+  if(a==='refresh'){fetchBoard();return}
+  if(a==='mode'){const u=document.getElementById('auUser');form=Object.assign(form||{},{mode:t.dataset.m,err:'',user:u?u.value:''});if(!form.pfp)form.pfp='e:🦊';render2();return}
+  if(a==='emoji'){const u=document.getElementById('auUser');if(u)form.user=u.value;form.pfp='e:'+t.dataset.e;render2();return}
+  if(a==='cancel'){form=null;render2();return}
+  if(a==='editpfp'){form={mode:'pfp',pfp:acct.pfp||'e:🙂',err:''};render2();return}
+  if(a==='logout'){const tk=acct.token;logoutLocal();form=null;render2();try{await rpc('logout_account',{p_token:tk})}catch(x){}toast('Logged out');return}
+  if(a==='savepfp'){
+    form.wait=true;render2();
+    try{const r=await rpc('update_pfp',{p_token:acct.token,p_pfp:form.pfp});const p=acct.pending;setAcct(r);acct.pending=p;saveA();form=null;toast('Picture updated')}
+    catch(x){form.wait=false;form.err=netErr(x)}
+    rerender();render2();return}
+  if(a==='login'||a==='signup'){
+    const user=document.getElementById('auUser').value.trim(),pass=document.getElementById('auPass').value;
+    form.user=user;form.err='';
+    if(!user||!pass){form.err='Enter a username and password.';render2();return}
+    if(a==='signup'){
+      if(!/^[A-Za-z0-9_.-]{2,20}$/.test(user)){form.err='Usernames use 2 to 20 letters, numbers, _ . or -';render2();return}
+      if(pass.length<6){form.err='Passwords need at least 6 characters.';render2();return}
+    }
+    form.wait=true;render2();
+    try{
+      const r=a==='signup'?await rpc('register_account',{p_username:user,p_password:pass,p_pfp:form.pfp}):await rpc('login_account',{p_username:user,p_password:pass});
+      acct=null;setAcct(r.account,r.token);form=null;toast(a==='signup'?`Welcome, ${r.account.username}! You start at 800 Elo.`:`Logged in as ${r.account.username}`);flush();
+    }catch(x){form.wait=false;form.err=netErr(x);if(a==='signup'&&/username taken/.test(form.err))form.err='That username is taken.'}
+    rerender();render2();
+  }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&ov.classList.contains('show')&&(e.target.id==='auUser'||e.target.id==='auPass')){const b=kbody.querySelector('[data-act="login"],[data-act="signup"]');if(b)b.click()}});
+/* "Log in" button on the end-of-game screen */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kfopen]');if(b){const eo=document.getElementById('endOv');if(eo)eo.classList.remove('show');form=null;openOv(b.dataset.kfopen)}});
+/* sidebar buttons */
+const nav=document.getElementById('navModes');
+const bl=document.createElement('button');bl.className='nav';bl.id='navLb';bl.innerHTML='<i>🏆</i>Leaderboard';
+const bp=document.createElement('button');bp.className='nav';bp.id='navProf';
+nav.after(bl);bl.after(bp);
+bl.onclick=()=>{form=null;openOv('lb')};bp.onclick=()=>{form=null;openOv('au')};
+refreshNav();refreshAccount();
+})();
 </script>
 </body>
 </html>
